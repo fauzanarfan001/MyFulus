@@ -1,0 +1,14 @@
+{
+"name":"MyFulus",
+"short_name":"MyFulus",
+"start_url":".",
+"display":"standalone",
+"background_color":"#0c221a",
+"theme_color":"#0c221a",
+"icons":[{
+"src":"data:image/svg+xml,[STRIPPED]",
+"sizes":"512x512",
+"type":"image/svg+xml",
+"purpose":"any"
+}]
+}
