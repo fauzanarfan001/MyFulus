@@ -1,52 +1,129 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8">
+<html>
+<head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pengeluaran Yaman</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:16px}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#222;color:#eee;font-size:16px;box-sizing:border-box}
-button{background:#1f7a3d;border:0;font-weight:bold}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.item{background:#1c1c1c;padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between}
-small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
-</style></head><body>
-<h2>Pengeluaran Yaman</h2><div id="saldo"></div><div id="bulan"></div><input type="month" id="filter" onchange="load()">
+body{font-family:sans-serif;background:#111;color:#eee;max-width:520px;margin:auto;padding:16px}
+input,select,button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
+button{background:#2563eb;border:0;font-weight:bold}
+.row{display:flex;gap:8px}
+.card{background:#1e293b;padding:12px;border-radius:12px;margin:8px 0}
+.item{background:#1c1c1c;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px}
+.item button{width:auto;padding:7px 10px}
+.del{background:#dc2626}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<h2>Pengeluaran Yaman</h2>
+<div id="saldo"></div>
+<label>Filter bulan</label>
+<input id="fbln" type="month" onchange="load()">
 <select id="type" onchange="toggle()">
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
-<option value="tukar">Tukar Uang</option></select>
-<input id="nama" placeholder="Nama, contoh: makan"><select id="kategori"><option>Makan</option><option>Transport</option><option>Kuliah</option><option>Belanja</option><option>Lainnya</option></select>
-<div class="row"><input id="amount" type="number" placeholder="Jumlah">
-<select id="currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select></div>
-<div id="toBox" style="display:none"><div class="row">
+<option value="tukar">Tukar Uang</option>
+</select>
+<input id="nama" placeholder="Nama, contoh: makan">
+<select id="kategori">
+<option>Makan</option><option>Transport</option>
+<option>Belanja</option><option>Kuliah</option>
+<option>Tempat Tinggal</option><option>Lainnya</option>
+</select>
+<div class="row">
+<input id="amount" type="number" placeholder="Jumlah">
+<select id="currency">
+<option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+</select>
+</div>
+<div id="toBox" style="display:none">
+<div class="row">
 <input id="to_amount" type="number" placeholder="Dapat jumlah">
-<select id="to_currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select>
-</div></div>
+<select id="to_currency">
+<option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+</select>
+</div>
+</div>
 <button onclick="save()">Simpan</button>
-<div id="list"></div>
+<div id="list">Memuat...</div>
 <script>
 const db=supabase.createClient(
 'https://wqfogkgkrqtnummzoveb.supabase.co',
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
-function toggle(){toBox.style.display=type.value=='tukar'?'block':'none'}
+let D=[],editId=null;
+const $=id=>document.getElementById(id);
+function toggle(){
+$('toBox').style.display=$('type').value=='tukar'?'block':'none';
+}
 async function load(){
-let {data,error}=await db.from('expenses').select('*').order('created_at',{ascending:false});
-if(error){list.innerHTML=error.message;return}
-D=data;let tampil=filter.value?data.filter(x=>x.created_at.startsWith(filter.value)):data;let s={};data.forEach(x=>{let t=x.type||'pengeluaran';if(t=='pemasukan')s[x.currency]=(s[x.currency]||0)+ +x.amount;else if(t=='tukar'){s[x.currency]=(s[x.currency]||0)-x.amount;s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount}else s[x.currency]=(s[x.currency]||0)-x.amount});saldo.innerHTML='<div class="item"><b>Saldo</b><div>'+Object.entries(s).map(([k,v])=>v.toLocaleString()+' '+k).join('<br>')+'</div></div>';let s={};data.forEach(x=>{let t=x.type||'pengeluaran';if(t=='pemasukan')s[x.currency]=(s[x.currency]||0)+ +x.amount;else if(t=='tukar'){s[x.currency]=(s[x.currency]||0)-x.amount;s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount}else s[x.currency]=(s[x.currency]||0)-x.amount});saldo.innerHTML='<div class="item"><b>Saldo</b><div>'+Object.entries(s).map(([k,v])=>v.toLocaleString()+' '+k).join('<br>')+'</div></div>';
-let b={};let n=new Date();data.forEach(x=>{let d=new Date(x.created_at);if((x.type||'pengeluaran')=='pengeluaran'&&d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear())b[x.currency]=(b[x.currency]||0)+ +x.amount});bulan.innerHTML='<div class="item"><b>Pengeluaran bulan ini</b><div>'+(Object.entries(b).map(([k,v])=>v.toLocaleString()+' '+k).join('<br>')||'0')+'</div></div>';
-  list.innerHTML=tampil.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item||'-'}</b><br>
-<small>${x.type||'pengeluaran'} • ${x.category||''}</small></div>
-<div>${Number(x.amount).toLocaleString()} ${x.currency}
-${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
-<br><button onclick="editData('${x.id}')">Edit</button><button class="del" onclick="del('${x.id}')">Hapus</button></div></div>`).join('')}
+let r=await db.from('expenses').select('*')
+.order('created_at',{ascending:false});
+if(r.error){$('list').innerHTML=r.error.message;return;}
+D=r.data||[];
+let s={};
+D.forEach(x=>{
+let t=x.type||'pengeluaran';
+if(t=='pemasukan')s[x.currency]=(s[x.currency]||0)+ +x.amount;
+if(t=='pengeluaran')s[x.currency]=(s[x.currency]||0)- +x.amount;
+if(t=='tukar'){
+s[x.currency]=(s[x.currency]||0)- +x.amount;
+if(x.to_currency)s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount;
+}
+});
+$('saldo').innerHTML='<div class="card"><b>Saldo</b><br>'+
+Object.entries(s).map(([k,v])=>
+k+': '+v.toLocaleString()).join('<br>')+'</div>';
+let f=$('fbln').value;
+let tampil=f?D.filter(x=>(x.created_at||'').startsWith(f)):D;
+$('list').innerHTML=tampil.length?tampil.map(x=>
+'<div class="item"><div><b>'+(x.title||x.name||'-')+'</b><br>'+
+'<small>'+(x.type||'pengeluaran')+' • '+(x.category||'')+
+' • '+((x.created_at||'').slice(0,10))+'</small></div>'+
+'<div>'+Number(x.amount).toLocaleString()+' '+x.currency+
+(x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+
+' '+x.to_currency:'')+
+'<br><button onclick="editData(\''+x.id+'\')">Edit</button> '+
+'<button class="del" onclick="hapus(\''+x.id+'\')">Hapus</button>'+
+'</div></div>').join(''):'Belum ada data';
+}
 async function save(){
-let row={title:nama.value,category:kategori.value,amount:+amount.value,currency:currency.value,
-type:type.value,
-to_amount:type.value=='tukar'?+to_amount.value:null,
-to_currency:type.value=='tukar'?to_currency.value:null};
-let {error}=await db.from('expenses').insert(row);
-if(error)alert(error.message);else{nama.value='';amount.value='';to_amount.value='';load()}}
-async function del(id){await db.from('expenses').delete().eq('id',id);load()}
+if(!$('nama').value||!$('amount').value){
+alert('Nama dan jumlah isi dulu');return;
+}
+let row={
+title:$('nama').value,
+category:$('kategori').value,
+amount:+$('amount').value,
+currency:$('currency').value,
+type:$('type').value,
+to_amount:$('type').value=='tukar'?+$('to_amount').value:null,
+to_currency:$('type').value=='tukar'?$('to_currency').value:null
+};
+let r=editId?
+await db.from('expenses').update(row).eq('id',editId):
+await db.from('expenses').insert(row);
+if(r.error){alert(r.error.message);return;}
+editId=null;$('nama').value='';$('amount').value='';
+$('to_amount').value='';load();
+}
+function editData(id){
+let x=D.find(v=>v.id==id);if(!x)return;
+editId=id;$('type').value=x.type||'pengeluaran';
+$('nama').value=x.title||x.name||'';
+$('kategori').value=x.category||'Lainnya';
+$('amount').value=x.amount;$('currency').value=x.currency;
+$('to_amount').value=x.to_amount||'';
+if(x.to_currency)$('to_currency').value=x.to_currency;
+toggle();window.scrollTo(0,0);
+}
+async function hapus(id){
+if(!confirm('Hapus data ini?'))return;
+let r=await db.from('expenses').delete().eq('id',id);
+if(r.error)alert(r.error.message);else load();
+}
 load();
-async function editData(id){let x=D.find(y=>y.id==id);let t=prompt('Nama',x.title||x.name||'');if(t==null)return;let a=prompt('Jumlah',x.amount);if(a==null)return;let{error}=await db.from('expenses').update({title:t,amount:+a}).eq('id',id);if(error)alert(error.message);load()}</script></body></html>
+</script>
+</body>
+</html>
