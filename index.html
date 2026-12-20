@@ -308,7 +308,36 @@ let q=$('cari').value.toLowerCase();
 let tampil=q?bulanData.filter(x=>((x.title||x.name||'')+' '+(x.category||'')).toLowerCase().includes(q)):bulanData;
 let k={};
 tampil.forEach(x=>{
-if((x.type||'pengeluaran')=='peng
+if((x.type||'pengeluaran')=='pengeluaran'){
+let key=cap(x.category)+' '+x.currency;
+k[key]=(k[key]||0)+ +x.amount;
+}
+});
+let ent=Object.entries(k).sort((a,b)=>b[1]-a[1]),mx={};
+ent.forEach(([a,b])=>{let cur=a.split(' ').pop();if(!mx[cur]||b>mx[cur])mx[cur]=b;});
+$('ringkas').innerHTML='<div class="card"><b>'+t('perKategori')+'</b><br>'+
+(ent.length?ent.map(([a,b])=>{
+let cur=a.split(' ').pop(),bud=BUDGET[a];
+let pct=bud?Math.min(100,Math.round(b/bud*100)):Math.round(b/mx[cur]*100);
+let warna=bud&&b>=bud?'#dc2626':bud&&b>=bud*0.8?'#eab308':'#22c55e';
+let namaKat=a.slice(0,a.length-cur.length-1);
+return katTeks(namaKat)+' '+cur+': '+b.toLocaleString()+(bud?' / '+bud.toLocaleString():'')+
+'<div style="background:#333;height:8px;border-radius:4px;margin:3px 0 9px">'+
+'<div style="background:'+warna+';height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
+}).join(''):t('belum'))+'</div>';
+$('list').innerHTML=tampil.length?tampil.map(x=>
+'<div class="item"><div><b>'+(x.title||x.name||'-')+'</b><br>'+
+'<small>'+t(x.type||'pengeluaran')+' • '+katTeks(x.category||'Lainnya')+
+' • '+((x.created_at||'').slice(0,10))+'</small></div>'+
+'<div>'+Number(x.amount).toLocaleString()+' '+x.currency+
+(x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency+
+'<br><small>1 '+x.currency+' = '+
+(x.to_amount/x.amount).toLocaleString(undefined,{maximumFractionDigits:4})+
+' '+x.to_currency+'</small>':'')+
+'<br><button onclick="editData(\''+x.id+'\')">'+t('edit')+'</button> '+
+'<button class="del" onclick="hapus(\''+x.id+'\')">'+t('hapus')+'</button>'+
+'</div></div>').join(''):t('belumData');
+}
 async function save(){
 let tp=$('type').value;
 if(!$('amount').value){alert(t('isiJumlah'));return;}
