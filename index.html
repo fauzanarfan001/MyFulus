@@ -37,6 +37,7 @@ small{color:#aaa}
 <input id="tJumlah" type="number" placeholder="Jumlah target">
 <select id="tCur">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+<option>OMR</option><option>MYR</option><option>EGP</option><option>JOD</option>
 </select>
 </div>
 <button class="abu" onclick="setTarget()">Simpan Target</button>
@@ -45,7 +46,7 @@ small{color:#aaa}
 <div id="ringkas"></div>
 <label>Filter bulan</label>
 <input id="fbln" type="month" onchange="render()">
-<input id="cari" placeholder="Cari nama / kategori..." oninput="render()">
+<input id="cari" placeholder="Cari nama / kategori... (cuma buat nyari)" oninput="render()">
 <select id="type" onchange="toggle();kurs()">
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
@@ -54,7 +55,7 @@ small{color:#aaa}
 <option value="hutang">Hutang (pinjam)</option>
 <option value="bayar_hutang">Bayar Hutang</option>
 </select>
-<input id="nama" placeholder="Nama / nama orang kalo hutang">
+<input id="nama" placeholder="Nama (boleh kosong)">
 <select id="kategori">
 <option>Makan</option><option>Belanja Dapur</option>
 <option>Transport</option><option>Tempat Tinggal</option>
@@ -74,6 +75,7 @@ small{color:#aaa}
 <input id="amount" type="number" placeholder="Jumlah" oninput="kurs()">
 <select id="currency" onchange="kurs()">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+<option>OMR</option><option>MYR</option><option>EGP</option><option>JOD</option>
 </select>
 </div>
 <div id="toBox" style="display:none">
@@ -81,6 +83,7 @@ small{color:#aaa}
 <input id="to_amount" type="number" placeholder="Dapat jumlah" oninput="kurs()">
 <select id="to_currency" onchange="kurs()">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+<option>OMR</option><option>MYR</option><option>EGP</option><option>JOD</option>
 </select>
 </div>
 <div id="kursBox"></div>
@@ -116,7 +119,10 @@ $('app').style.display=user?'block':'none';
 if(user){$('siapa').innerText='Login: '+user.email;load();}
 });
 function toggle(){
-$('toBox').style.display=$('type').value=='tukar'?'block':'none';
+let t=$('type').value;
+$('toBox').style.display=t=='tukar'?'block':'none';
+$('nama').placeholder=(t=='hutang'||t=='bayar_hutang')?
+'Nama orangnya (wajib)':'Nama (boleh kosong)';
 }
 function kurs(){
 let a=+$('amount').value,b=+$('to_amount').value;
@@ -241,18 +247,24 @@ $('list').innerHTML=tampil.length?tampil.map(x=>
 '</div></div>').join(''):'Belum ada data';
 }
 async function save(){
-if(!$('nama').value||!$('amount').value){
-alert('Nama dan jumlah isi dulu');return;
+let t=$('type').value;
+if(!$('amount').value){
+alert('Jumlah isi dulu');return;
 }
+if((t=='hutang'||t=='bayar_hutang')&&!$('nama').value.trim()){
+alert('Nama orangnya isi dulu');return;
+}
+let judul=$('nama').value.trim()||
+(t=='tukar'?'Tukar Uang':t=='nabung'?'Nabung':$('kategori').value);
 let row={
 user_id:user.id,
-title:$('nama').value,
+title:judul,
 category:$('kategori').value,
 amount:+$('amount').value,
 currency:$('currency').value,
-type:$('type').value,
-to_amount:$('type').value=='tukar'?+$('to_amount').value:null,
-to_currency:$('type').value=='tukar'?$('to_currency').value:null,
+type:t,
+to_amount:t=='tukar'?+$('to_amount').value:null,
+to_currency:t=='tukar'?$('to_currency').value:null,
 created_at:$('tgl').value?$('tgl').value+'T12:00:00':undefined
 };
 let r=editId?
@@ -290,6 +302,7 @@ let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
 a.download='pengeluaran.csv';a.click();
 }
+toggle();
 </script>
 </body>
 </html>
