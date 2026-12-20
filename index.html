@@ -16,7 +16,7 @@ small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
 <option value="tukar">Tukar Uang</option></select>
-<input id="nama" placeholder="Nama, contoh: makan">
+<input id="nama" placeholder="Nama, contoh: makan"><select id="kategori"><option>Makan</option><option>Transport</option><option>Kuliah</option><option>Belanja</option><option>Lainnya</option></select>
 <div class="row"><input id="amount" type="number" placeholder="Jumlah">
 <select id="currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select></div>
 <div id="toBox" style="display:none"><div class="row">
@@ -42,7 +42,7 @@ let b={};let n=new Date();data.forEach(x=>{let d=new Date(x.created_at);if((x.ty
 ${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
 <br><button class="del" onclick="del('${x.id}')">Hapus</button></div></div>`).join('')}
 async function save(){
-let row={title:nama.value,amount:+amount.value,currency:currency.value,
+let row={title:nama.value,category:kategori.value,amount:+amount.value,currency:currency.value,
 category:category.value,type:type.value,
 to_amount:type.value=='tukar'?+to_amount.value:null,
 to_currency:type.value=='tukar'?to_currency.value:null};
