@@ -45,9 +45,31 @@ small{color:#aaa}
 </select>
 <input id="nama" placeholder="Nama / nama orang kalo hutang">
 <select id="kategori">
-<option>Makan</option><option>Transport</option>
-<option>Belanja</option><option>Kuliah</option>
-<option>Tempat Tinggal</option><option>Lainnya</option>
+<option>Makan</option>
+<option>Belanja Dapur</option>
+<option>Transport</option>
+<option>Tempat Tinggal</option>
+<option>Listrik & Air</option>
+<option>Internet & Pulsa</option>
+<option>Kuliah</option>
+<option>Kitab & Buku</option>
+<option>Alat Tulis</option>
+<option>Visa & Iqomah</option>
+<option>Paspor & Dokumen</option>
+<option>Tiket & Perjalanan</option>
+<option>Kesehatan</option>
+<option>Obat</option>
+<option>Pakaian</option>
+<option>Laundry</option>
+<option>Kebersihan & Mandi</option>
+<option>Hadiah</option>
+<option>Sedekah & Zakat</option>
+<option>Hutang</option>
+<option>Kiriman Keluarga</option>
+<option>Hiburan</option>
+<option>Olahraga</option>
+<option>Servis & Perbaikan</option>
+<option>Lainnya</option>
 </select>
 <div class="row">
 <input id="amount" type="number" placeholder="Jumlah" oninput="kurs()">
@@ -70,7 +92,7 @@ small{color:#aaa}
 <div id="list">Memuat...</div>
 <script>
 const PIN='1234';
-const BUDGET={'Makan YER':20000,'Belanja YER':10000,'Transport YER':5000};
+const BUDGET={'Makan YER':20000,'Belanja Dapur YER':10000,'Transport YER':5000};
 if(sessionStorage.getItem('pin')!=PIN){
 let p=prompt('Masukin PIN');
 if(p==PIN)sessionStorage.setItem('pin',p);
@@ -81,8 +103,8 @@ const db=supabase.createClient(
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
 let D=[],editId=null;
 const $=id=>document.getElementById(id);
-const cap=s=>{s=(s||'Lainnya').toLowerCase();
-return s.charAt(0).toUpperCase()+s.slice(1);};
+const cap=s=>(s||'Lainnya').toLowerCase()
+.replace(/\b\w/g,c=>c.toUpperCase());
 function toggle(){
 $('toBox').style.display=$('type').value=='tukar'?'block':'none';
 }
