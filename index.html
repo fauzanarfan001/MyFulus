@@ -22,3 +22,30 @@ small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
 <div id="toBox" style="display:none"><div class="row">
 <input id="to_amount" type="number" placeholder="Dapat jumlah">
 <select id="to_currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select>
+</div></div>
+<select id="category"><option>makan</option><option>kitab/kuliah</option><option>transport</option><option>pulsa</option><option>belanja</option><option>lain-lain</option></select>
+<button onclick="save()">Simpan</button>
+<div id="list"></div>
+<script>
+const db=supabase.createClient(
+'https://wqfogkgkrqtnummzoveb.supabase.co',
+'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
+function toggle(){toBox.style.display=type.value=='tukar'?'block':'none'}
+async function load(){
+let {data,error}=await db.from('expenses').select('*').order('created_at',{ascending:false});
+if(error){list.innerHTML=error.message;return}
+list.innerHTML=data.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item||'-'}</b><br>
+<small>${x.type||'pengeluaran'} • ${x.category||''}</small></div>
+<div>${Number(x.amount).toLocaleString()} ${x.currency}
+${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
+<br><button class="del" onclick="del('${x.id}')">Hapus</button></div></div>`).join('')}
+async function save(){
+let row={name:name.value,amount:+amount.value,currency:currency.value,
+category:category.value,type:type.value,
+to_amount:type.value=='tukar'?+to_amount.value:null,
+to_currency:type.value=='tukar'?to_currency.value:null};
+let {error}=await db.from('expenses').insert(row);
+if(error)alert(error.message);else{name.value='';amount.value='';to_amount.value='';load()}}
+async function del(id){await db.from('expenses').delete().eq('id',id);load()}
+load();
+</script></body></html>
