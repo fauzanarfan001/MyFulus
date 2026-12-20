@@ -47,6 +47,7 @@ small{color:#aaa}
 </select>
 </div>
 </div>
+<input id="tgl" type="date">
 <button onclick="save()">Simpan</button>
 <div id="list">Memuat...</div>
 <script>
@@ -123,14 +124,15 @@ amount:+$('amount').value,
 currency:$('currency').value,
 type:$('type').value,
 to_amount:$('type').value=='tukar'?+$('to_amount').value:null,
-to_currency:$('type').value=='tukar'?$('to_currency').value:null
+to_currency:$('type').value=='tukar'?$('to_currency').value:null,
+created_at:$('tgl').value?$('tgl').value+'T12:00:00':undefined
 };
 let r=editId?
 await db.from('expenses').update(row).eq('id',editId):
 await db.from('expenses').insert(row);
 if(r.error){alert(r.error.message);return;}
 editId=null;$('nama').value='';$('amount').value='';
-$('to_amount').value='';load();
+$('to_amount').value='';$('tgl').value='';load();
 }
 function editData(id){
 let x=D.find(v=>v.id==id);if(!x)return;
@@ -140,6 +142,7 @@ $('kategori').value=x.category||'Lainnya';
 $('amount').value=x.amount;$('currency').value=x.currency;
 $('to_amount').value=x.to_amount||'';
 if(x.to_currency)$('to_currency').value=x.to_currency;
+$('tgl').value=(x.created_at||'').slice(0,10);
 toggle();window.scrollTo(0,0);
 }
 async function hapus(id){
