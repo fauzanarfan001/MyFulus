@@ -4,129 +4,21 @@
 <title>Pengeluaran Yaman</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:16px;max-width:520px;margin:auto}
-.card{background:#1e293b;border-radius:16px;padding:16px;margin:12px 0}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:0;font-size:16px;box-sizing:border-box}
-button{background:#22c55e;color:#fff;font-weight:700}
-button.alt{background:#334155}
-.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #334155}
-small{color:#94a3b8}.del{background:none;color:#f87171;width:auto;padding:0}
-h1{font-size:22px}.big{font-size:26px;font-weight:800}
+body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:16px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#222;color:#eee;font-size:16px;box-sizing:border-box}
+button{background:#1f7a3d;border:0;font-weight:bold}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{background:#1c1c1c;padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between}
+small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
 </style></head><body>
-<h1>💰 Pengeluaran Yaman</h1>
-
-<div id="auth" class="card">
-<input id="email" type="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Masuk</button>
-<button class="alt" onclick="daftar()">Daftar baru</button>
-<small id="msg"></small>
-</div>
-
-<div id="app" style="display:none">
-<div class="card">
-<small>Total pengeluaran bulan ini (perkiraan Rp)</small>
-<div class="big" id="total">Rp0</div>
-<small id="rekap"></small>
-</div>
-
-<div class="card">
-<input id="quick" placeholder="Contoh: makan 1500 yer">
-<small>Tulis: nama nominal matauang. Mata uang: yer, sar, usd, idr.<br>
-Pemasukan awali tanda + , contoh: +kiriman 500 sar</small>
-<button onclick="simpan()">Simpan</button>
-</div>
-
-<div class="card">
-<b>Kurs ke Rupiah</b>
-<label><small>1 YER = Rp</small><input id="rYER" type="number"></label>
-<label><small>1 SAR = Rp</small><input id="rSAR" type="number"></label>
-<label><small>1 USD = Rp</small><input id="rUSD" type="number"></label>
-<button class="alt" onclick="simpanKurs()">Simpan kurs</button>
-</div>
-
-<div class="card"><b>Catatan bulan ini</b><div id="list"></div></div>
-<button class="alt" onclick="keluar()">Keluar</button>
-</div>
-
-<script>
-const db = supabase.createClient(
-  "https://wqfogkgkrqtnummzoveb.supabase.co",
-  "sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE"
-);
-let rates = JSON.parse(localStorage.getItem("rates") || '{"YER":65,"SAR":4200,"USD":16000,"IDR":1}');
-const $ = id => document.getElementById(id);
-const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
-
-async function daftar(){
-  const {error} = await db.auth.signUp({email:$("email").value,password:$("pass").value});
-  $("msg").textContent = error ? error.message : "Berhasil daftar, sekarang pencet Masuk.";
-}
-async function login(){
-  const {error} = await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
-  if(error) $("msg").textContent = error.message; else tampil();
-}
-async function keluar(){ await db.auth.signOut(); location.reload(); }
-
-function kategori(t){
-  t=t.toLowerCase();
-  if(/makan|nasi|roti|ayam|kopi|teh|minum/.test(t)) return "makan";
-  if(/kitab|buku|kuliah|spp|fotokopi/.test(t)) return "kuliah";
-  if(/transport|ojek|bensin|bus|taksi/.test(t)) return "transport";
-  if(/pulsa|kuota|internet|wifi/.test(t)) return "pulsa";
-  return "lainnya";
-}
-
-async function simpan(){
-  let s = $("quick").value.trim();
-  let type = s.startsWith("+") ? "income" : "expense";
-  s = s.replace(/^\+/,"");
-  let m = s.match(/^(.+?)\s+([\d.,]+)\s*(yer|sar|usd|idr)?$/i);
-  if(!m) return alert("Formatnya: makan 1500 yer");
-  let amount = parseFloat(m[2].replace(/\./g,"").replace(",","."));
-  let currency = (m[3]||"yer").toUpperCase();
-  const {error} = await db.from("expenses").insert({
-    title:m[1], amount, currency, type, category:kategori(m[1])
-  });
-  if(error) return alert(error.message);
-  $("quick").value=""; muat();
-}
-
-async function hapus(id){
-  if(confirm("Hapus catatan ini?")){
-    await db.from("expenses").delete().eq("id",id); muat();
-  }
-}
-function simpanKurs(){
-  rates={YER:+$("rYER").value,SAR:+$("rSAR").value,USD:+$("rUSD").value,IDR:1};
-  localStorage.setItem("rates",JSON.stringify(rates)); muat();
-}
-
-async function muat(){
-  let awal = new Date(); awal.setDate(1);
-  const {data,error} = await db.from("expenses").select("*")
-    .gte("spent_at", awal.toISOString().slice(0,10))
-    .order("created_at",{ascending:false});
-  if(error) return alert(error.message);
-  let total=0, per={};
-  $("list").innerHTML = data.map(x=>{
-    let idr = x.amount * (rates[x.currency]||1);
-    if(x.type==="expense"){ total+=idr; per[x.category]=(per[x.category]||0)+idr; }
-    return `<div class="row"><div>${x.type==="income"?"🟢":"🔴"} ${x.title}<br>
-      <small>${x.spent_at} · ${x.category} · ${rp(idr)}</small></div>
-      <div>${x.amount.toLocaleString("id-ID")} ${x.currency}
-      <button class="del" onclick="hapus('${x.id}')">✕</button></div></div>`;
-  }).join("") || "<small>Belum ada catatan.</small>";
-  $("total").textContent = rp(total);
-  $("rekap").textContent = Object.entries(per).map(([k,v])=>k+": "+rp(v)).join(" · ");
-}
-
-async function tampil(){
-  const {data} = await db.auth.getSession();
-  if(!data.session) return;
-  $("auth").style.display="none"; $("app").style.display="block";
-  $("rYER").value=rates.YER; $("rSAR").value=rates.SAR; $("rUSD").value=rates.USD;
-  muat();
-}
-tampil();
-</script></body></html>
+<h2>Pengeluaran Yaman</h2>
+<select id="type" onchange="toggle()">
+<option value="pengeluaran">Pengeluaran</option>
+<option value="pemasukan">Pemasukan</option>
+<option value="tukar">Tukar Uang</option></select>
+<input id="name" placeholder="Nama, contoh: makan">
+<div class="row"><input id="amount" type="number" placeholder="Jumlah">
+<select id="currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select></div>
+<div id="toBox" style="display:none"><div class="row">
+<input id="to_amount" type="number" placeholder="Dapat jumlah">
+<select id="to_currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select>
