@@ -81,7 +81,9 @@ let tampil=f?D.filter(x=>(x.created_at||'').startsWith(f)):D;
 let k={};
 tampil.forEach(x=>{
 if((x.type||'pengeluaran')=='pengeluaran'){
-let key=(x.category||'Lainnya')+' '+x.currency;
+let kat=(x.category||'Lainnya').toLowerCase();
+kat=kat.charAt(0).toUpperCase()+kat.slice(1);
+let key=kat+' '+x.currency;
 k[key]=(k[key]||0)+ +x.amount;
 }
 });
