@@ -13,62 +13,108 @@ button{background:#2563eb;border:0;font-weight:bold}
 .item{background:#1c1c1c;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px}
 .item button{width:auto;padding:7px 10px}
 .del{background:#dc2626}
+.abu{background:#374151}
 small{color:#aaa}
 </style>
 </head>
 <body>
 <h2>Pengeluaran Yaman</h2>
 <div id="saldo"></div>
+<div id="targetBox"></div>
+<div class="row">
+<input id="tNama" placeholder="Target, contoh: HP">
+<input id="tJumlah" type="number" placeholder="Jumlah target">
+<select id="tCur">
+<option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+</select>
+</div>
+<button class="abu" onclick="setTarget()">Simpan Target</button>
+<div id="hutangBox"></div>
+<div id="total"></div>
 <div id="ringkas"></div>
 <label>Filter bulan</label>
-<input id="fbln" type="month" onchange="load()">
-<select id="type" onchange="toggle()">
+<input id="fbln" type="month" onchange="render()">
+<input id="cari" placeholder="Cari nama / kategori..." oninput="render()">
+<select id="type" onchange="toggle();kurs()">
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
 <option value="tukar">Tukar Uang</option>
+<option value="nabung">Nabung</option>
+<option value="hutang">Hutang (pinjam)</option>
+<option value="bayar_hutang">Bayar Hutang</option>
 </select>
-<input id="nama" placeholder="Nama, contoh: makan">
+<input id="nama" placeholder="Nama / nama orang kalo hutang">
 <select id="kategori">
 <option>Makan</option><option>Transport</option>
 <option>Belanja</option><option>Kuliah</option>
 <option>Tempat Tinggal</option><option>Lainnya</option>
 </select>
 <div class="row">
-<input id="amount" type="number" placeholder="Jumlah">
-<select id="currency">
+<input id="amount" type="number" placeholder="Jumlah" oninput="kurs()">
+<select id="currency" onchange="kurs()">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
 </select>
 </div>
 <div id="toBox" style="display:none">
 <div class="row">
-<input id="to_amount" type="number" placeholder="Dapat jumlah">
-<select id="to_currency">
+<input id="to_amount" type="number" placeholder="Dapat jumlah" oninput="kurs()">
+<select id="to_currency" onchange="kurs()">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
 </select>
 </div>
+<div id="kursBox"></div>
 </div>
 <input id="tgl" type="date">
 <button onclick="save()">Simpan</button>
+<button class="abu" onclick="exportCSV()">Export CSV</button>
 <div id="list">Memuat...</div>
 <script>
+const PIN='1234';
+const BUDGET={'Makan YER':20000,'Belanja YER':10000,'Transport YER':5000};
+if(sessionStorage.getItem('pin')!=PIN){
+let p=prompt('Masukin PIN');
+if(p==PIN)sessionStorage.setItem('pin',p);
+else{document.body.innerHTML='<h3>PIN salah</h3>';throw 'pin';}
+}
 const db=supabase.createClient(
 'https://wqfogkgkrqtnummzoveb.supabase.co',
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
 let D=[],editId=null;
 const $=id=>document.getElementById(id);
+const cap=s=>{s=(s||'Lainnya').toLowerCase();
+return s.charAt(0).toUpperCase()+s.slice(1);};
 function toggle(){
 $('toBox').style.display=$('type').value=='tukar'?'block':'none';
+}
+function kurs(){
+let a=+$('amount').value,b=+$('to_amount').value;
+$('kursBox').innerHTML=($('type').value=='tukar'&&a&&b)?
+'<small>Kurs: 1 '+$('currency').value+' = '+
+(b/a).toLocaleString(undefined,{maximumFractionDigits:4})+
+' '+$('to_currency').value+'</small>':'';
+}
+function setTarget(){
+if(!$('tNama').value||!$('tJumlah').value){
+alert('Nama dan jumlah target isi dulu');return;
+}
+localStorage.setItem('target',JSON.stringify({
+nama:$('tNama').value,jumlah:+$('tJumlah').value,cur:$('tCur').value}));
+render();
 }
 async function load(){
 let r=await db.from('expenses').select('*')
 .order('created_at',{ascending:false});
 if(r.error){$('list').innerHTML=r.error.message;return;}
-D=r.data||[];
+D=r.data||[];render();
+}
+function render(){
 let s={};
 D.forEach(x=>{
 let t=x.type||'pengeluaran';
-if(t=='pemasukan')s[x.currency]=(s[x.currency]||0)+ +x.amount;
-if(t=='pengeluaran')s[x.currency]=(s[x.currency]||0)- +x.amount;
+if(t=='pemasukan'||t=='hutang')
+s[x.currency]=(s[x.currency]||0)+ +x.amount;
+if(t=='pengeluaran'||t=='nabung'||t=='bayar_hutang')
+s[x.currency]=(s[x.currency]||0)- +x.amount;
 if(t=='tukar'){
 s[x.currency]=(s[x.currency]||0)- +x.amount;
 if(x.to_currency)s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount;
@@ -77,14 +123,56 @@ if(x.to_currency)s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount;
 $('saldo').innerHTML='<div class="card"><b>Saldo</b><br>'+
 Object.entries(s).map(([k,v])=>
 k+': '+v.toLocaleString()).join('<br>')+'</div>';
+let tg=null;
+try{tg=JSON.parse(localStorage.getItem('target'));}catch(e){}
+if(tg){
+let kumpul=D.filter(x=>x.type=='nabung'&&x.currency==tg.cur)
+.reduce((a,x)=>a+ +x.amount,0);
+let pct=Math.min(100,Math.round(kumpul/tg.jumlah*100));
+$('targetBox').innerHTML='<div class="card"><b>Target: '+
+tg.nama+'</b><br>'+kumpul.toLocaleString()+' / '+
+tg.jumlah.toLocaleString()+' '+tg.cur+' ('+pct+'%)'+
+'<div style="background:#333;height:10px;border-radius:5px;margin:6px 0">'+
+'<div style="background:#38bdf8;height:10px;border-radius:5px;width:'+
+pct+'%"></div></div><small>Sisa '+
+Math.max(0,tg.jumlah-kumpul).toLocaleString()+' '+tg.cur+
+'</small></div>';
+}else $('targetBox').innerHTML='';
+let h={};
+D.forEach(x=>{
+if(x.type=='hutang'||x.type=='bayar_hutang'){
+let key=(x.title||x.name||'-')+' '+x.currency;
+h[key]=(h[key]||0)+(x.type=='hutang'?+x.amount:-x.amount);
+}
+});
+let hEnt=Object.entries(h).filter(([a,b])=>b!=0);
+$('hutangBox').innerHTML='<div class="card"><b>Sisa Hutang</b><br>'+
+(hEnt.length?hEnt.map(([a,b])=>a+': '+b.toLocaleString())
+.join('<br>'):'Gak ada hutang')+'</div>';
 let f=$('fbln').value;
-let tampil=f?D.filter(x=>(x.created_at||'').startsWith(f)):D;
+let bulanData=f?D.filter(x=>(x.created_at||'').startsWith(f)):D;
+let masuk={},keluar={};
+bulanData.forEach(x=>{
+let t=x.type||'pengeluaran';
+if(t=='pemasukan'||t=='hutang')
+masuk[x.currency]=(masuk[x.currency]||0)+ +x.amount;
+if(t=='pengeluaran'||t=='nabung'||t=='bayar_hutang')
+keluar[x.currency]=(keluar[x.currency]||0)+ +x.amount;
+});
+let curs=[...new Set([...Object.keys(masuk),...Object.keys(keluar)])];
+$('total').innerHTML='<div class="card"><b>Total '+
+(f||'semua bulan')+'</b><br>'+
+(curs.length?curs.map(c=>c+': masuk '+
+(masuk[c]||0).toLocaleString()+' • keluar '+
+(keluar[c]||0).toLocaleString()).join('<br>'):'Belum ada')+'</div>';
+let q=$('cari').value.toLowerCase();
+let tampil=q?bulanData.filter(x=>
+((x.title||x.name||'')+' '+(x.category||''))
+.toLowerCase().includes(q)):bulanData;
 let k={};
 tampil.forEach(x=>{
 if((x.type||'pengeluaran')=='pengeluaran'){
-let kat=(x.category||'Lainnya').toLowerCase();
-kat=kat.charAt(0).toUpperCase()+kat.slice(1);
-let key=kat+' '+x.currency;
+let key=cap(x.category)+' '+x.currency;
 k[key]=(k[key]||0)+ +x.amount;
 }
 });
@@ -97,10 +185,15 @@ if(!mx[cur]||b>mx[cur])mx[cur]=b;
 $('ringkas').innerHTML='<div class="card"><b>Pengeluaran per kategori</b><br>'+
 (ent.length?ent.map(([a,b])=>{
 let cur=a.split(' ').pop();
-let pct=Math.round(b/mx[cur]*100);
+let bud=BUDGET[a];
+let pct=bud?Math.min(100,Math.round(b/bud*100))
+:Math.round(b/mx[cur]*100);
+let warna=bud&&b>=bud?'#dc2626':
+bud&&b>=bud*0.8?'#eab308':'#22c55e';
 return a+': '+b.toLocaleString()+
+(bud?' / '+bud.toLocaleString():'')+
 '<div style="background:#333;height:8px;border-radius:4px;margin:3px 0 9px">'+
-'<div style="background:#22c55e;height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
+'<div style="background:'+warna+';height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
 }).join(''):'Belum ada')+'</div>';
 $('list').innerHTML=tampil.length?tampil.map(x=>
 '<div class="item"><div><b>'+(x.title||x.name||'-')+'</b><br>'+
@@ -108,7 +201,9 @@ $('list').innerHTML=tampil.length?tampil.map(x=>
 ' • '+((x.created_at||'').slice(0,10))+'</small></div>'+
 '<div>'+Number(x.amount).toLocaleString()+' '+x.currency+
 (x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+
-' '+x.to_currency:'')+
+' '+x.to_currency+'<br><small>1 '+x.currency+' = '+
+(x.to_amount/x.amount).toLocaleString(undefined,
+{maximumFractionDigits:4})+' '+x.to_currency+'</small>':'')+
 '<br><button onclick="editData(\''+x.id+'\')">Edit</button> '+
 '<button class="del" onclick="hapus(\''+x.id+'\')">Hapus</button>'+
 '</div></div>').join(''):'Belum ada data';
@@ -132,23 +227,35 @@ await db.from('expenses').update(row).eq('id',editId):
 await db.from('expenses').insert(row);
 if(r.error){alert(r.error.message);return;}
 editId=null;$('nama').value='';$('amount').value='';
-$('to_amount').value='';$('tgl').value='';load();
+$('to_amount').value='';$('tgl').value='';kurs();load();
 }
 function editData(id){
 let x=D.find(v=>v.id==id);if(!x)return;
 editId=id;$('type').value=x.type||'pengeluaran';
 $('nama').value=x.title||x.name||'';
-$('kategori').value=x.category||'Lainnya';
+$('kategori').value=cap(x.category);
 $('amount').value=x.amount;$('currency').value=x.currency;
 $('to_amount').value=x.to_amount||'';
 if(x.to_currency)$('to_currency').value=x.to_currency;
 $('tgl').value=(x.created_at||'').slice(0,10);
-toggle();window.scrollTo(0,0);
+toggle();kurs();window.scrollTo(0,0);
 }
 async function hapus(id){
 if(!confirm('Hapus data ini?'))return;
 let r=await db.from('expenses').delete().eq('id',id);
 if(r.error)alert(r.error.message);else load();
+}
+function exportCSV(){
+let csv='tanggal,nama,kategori,type,jumlah,mata_uang,dapat,mata_uang_tujuan\n';
+D.forEach(x=>{
+let esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+csv+=[(x.created_at||'').slice(0,10),esc(x.title||x.name||''),
+esc(x.category||''),x.type||'pengeluaran',x.amount,x.currency,
+x.to_amount||'',x.to_currency||''].join(',')+'\n';
+});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='pengeluaran.csv';a.click();
 }
 load();
 </script>
