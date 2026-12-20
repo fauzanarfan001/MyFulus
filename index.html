@@ -16,7 +16,7 @@ small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
 <option value="tukar">Tukar Uang</option></select>
-<input id="name" placeholder="Nama, contoh: makan">
+<input id="nama" placeholder="Nama, contoh: makan">
 <div class="row"><input id="amount" type="number" placeholder="Jumlah">
 <select id="currency"><option>YER</option><option>SAR</option><option>USD</option><option>IDR</option></select></div>
 <div id="toBox" style="display:none"><div class="row">
@@ -40,12 +40,12 @@ list.innerHTML=data.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item|
 ${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
 <br><button class="del" onclick="del('${x.id}')">Hapus</button></div></div>`).join('')}
 async function save(){
-let row={name:name.value,amount:+amount.value,currency:currency.value,
+let row={name:nama.value,title:nama.value,amount:+amount.value,currency:currency.value,
 category:category.value,type:type.value,
 to_amount:type.value=='tukar'?+to_amount.value:null,
 to_currency:type.value=='tukar'?to_currency.value:null};
 let {error}=await db.from('expenses').insert(row);
-if(error)alert(error.message);else{name.value='';amount.value='';to_amount.value='';load()}}
+if(error)alert(error.message);else{nama.value='';amount.value='';to_amount.value='';load()}}
 async function del(id){await db.from('expenses').delete().eq('id',id);load()}
 load();
 </script></body></html>
