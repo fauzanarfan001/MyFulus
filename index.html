@@ -19,6 +19,17 @@ small{color:#aaa}
 </head>
 <body>
 <h2>Pengeluaran Yaman</h2>
+<div id="authBox">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<div class="row">
+<button onclick="login()">Login</button>
+<button class="abu" onclick="daftar()">Daftar</button>
+</div>
+</div>
+<div id="app" style="display:none">
+<small id="siapa"></small>
+<button class="abu" onclick="logout()">Logout</button>
 <div id="saldo"></div>
 <div id="targetBox"></div>
 <div class="row">
@@ -45,30 +56,18 @@ small{color:#aaa}
 </select>
 <input id="nama" placeholder="Nama / nama orang kalo hutang">
 <select id="kategori">
-<option>Makan</option>
-<option>Belanja Dapur</option>
-<option>Transport</option>
-<option>Tempat Tinggal</option>
-<option>Listrik & Air</option>
-<option>Internet & Pulsa</option>
-<option>Kuliah</option>
-<option>Kitab & Buku</option>
-<option>Alat Tulis</option>
-<option>Visa & Iqomah</option>
-<option>Paspor & Dokumen</option>
-<option>Tiket & Perjalanan</option>
-<option>Kesehatan</option>
-<option>Obat</option>
-<option>Pakaian</option>
-<option>Laundry</option>
-<option>Kebersihan & Mandi</option>
-<option>Hadiah</option>
-<option>Sedekah & Zakat</option>
-<option>Hutang</option>
-<option>Kiriman Keluarga</option>
-<option>Hiburan</option>
-<option>Olahraga</option>
-<option>Servis & Perbaikan</option>
+<option>Makan</option><option>Belanja Dapur</option>
+<option>Transport</option><option>Tempat Tinggal</option>
+<option>Listrik & Air</option><option>Internet & Pulsa</option>
+<option>Kuliah</option><option>Kitab & Buku</option>
+<option>Alat Tulis</option><option>Visa & Iqomah</option>
+<option>Paspor & Dokumen</option><option>Tiket & Perjalanan</option>
+<option>Kesehatan</option><option>Obat</option>
+<option>Pakaian</option><option>Laundry</option>
+<option>Kebersihan & Mandi</option><option>Hadiah</option>
+<option>Sedekah & Zakat</option><option>Hutang</option>
+<option>Kiriman Keluarga</option><option>Hiburan</option>
+<option>Olahraga</option><option>Servis & Perbaikan</option>
 <option>Lainnya</option>
 </select>
 <div class="row">
@@ -90,21 +89,32 @@ small{color:#aaa}
 <button onclick="save()">Simpan</button>
 <button class="abu" onclick="exportCSV()">Export CSV</button>
 <div id="list">Memuat...</div>
+</div>
 <script>
-const PIN='1234';
 const BUDGET={'Makan YER':20000,'Belanja Dapur YER':10000,'Transport YER':5000};
-if(sessionStorage.getItem('pin')!=PIN){
-let p=prompt('Masukin PIN');
-if(p==PIN)sessionStorage.setItem('pin',p);
-else{document.body.innerHTML='<h3>PIN salah</h3>';throw 'pin';}
-}
 const db=supabase.createClient(
 'https://wqfogkgkrqtnummzoveb.supabase.co',
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
-let D=[],editId=null;
+let D=[],editId=null,user=null;
 const $=id=>document.getElementById(id);
 const cap=s=>(s||'Lainnya').toLowerCase()
 .replace(/\b\w/g,c=>c.toUpperCase());
+async function daftar(){
+let r=await db.auth.signUp({email:$('email').value,password:$('pass').value});
+if(r.error)alert(r.error.message);else alert('Daftar berhasil, sekarang Login');
+}
+async function login(){
+let r=await db.auth.signInWithPassword(
+{email:$('email').value,password:$('pass').value});
+if(r.error)alert(r.error.message);
+}
+async function logout(){await db.auth.signOut();}
+db.auth.onAuthStateChange((e,session)=>{
+user=session?session.user:null;
+$('authBox').style.display=user?'none':'block';
+$('app').style.display=user?'block':'none';
+if(user){$('siapa').innerText='Login: '+user.email;load();}
+});
 function toggle(){
 $('toBox').style.display=$('type').value=='tukar'?'block':'none';
 }
@@ -119,7 +129,7 @@ function setTarget(){
 if(!$('tNama').value||!$('tJumlah').value){
 alert('Nama dan jumlah target isi dulu');return;
 }
-localStorage.setItem('target',JSON.stringify({
+localStorage.setItem('target_'+user.id,JSON.stringify({
 nama:$('tNama').value,jumlah:+$('tJumlah').value,cur:$('tCur').value}));
 render();
 }
@@ -146,7 +156,7 @@ $('saldo').innerHTML='<div class="card"><b>Saldo</b><br>'+
 Object.entries(s).map(([k,v])=>
 k+': '+v.toLocaleString()).join('<br>')+'</div>';
 let tg=null;
-try{tg=JSON.parse(localStorage.getItem('target'));}catch(e){}
+try{tg=JSON.parse(localStorage.getItem('target_'+user.id));}catch(e){}
 if(tg){
 let kumpul=D.filter(x=>x.type=='nabung'&&x.currency==tg.cur)
 .reduce((a,x)=>a+ +x.amount,0);
@@ -235,6 +245,7 @@ if(!$('nama').value||!$('amount').value){
 alert('Nama dan jumlah isi dulu');return;
 }
 let row={
+user_id:user.id,
 title:$('nama').value,
 category:$('kategori').value,
 amount:+$('amount').value,
@@ -279,7 +290,6 @@ let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
 a.download='pengeluaran.csv';a.click();
 }
-load();
 </script>
 </body>
 </html>
