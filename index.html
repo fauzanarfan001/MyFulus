@@ -31,16 +31,17 @@ small{color:#aaa}
 <small id="siapa"></small>
 <button class="abu" onclick="logout()">Logout</button>
 <div id="saldo"></div>
+<div id="tabunganBox"></div>
 <div id="targetBox"></div>
 <div class="row">
-<input id="tNama" placeholder="Target, contoh: HP">
+<input id="tNama" placeholder="Target baru, contoh: HP">
 <input id="tJumlah" type="number" placeholder="Jumlah target">
 <select id="tCur">
 <option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
 <option>OMR</option><option>MYR</option><option>EGP</option><option>JOD</option>
 </select>
 </div>
-<button class="abu" onclick="setTarget()">Simpan Target</button>
+<button class="abu" onclick="setTarget()">Tambah Target</button>
 <div id="hutangBox"></div>
 <div id="total"></div>
 <div id="ringkas"></div>
@@ -55,6 +56,10 @@ small{color:#aaa}
 <option value="hutang">Hutang (pinjam)</option>
 <option value="bayar_hutang">Bayar Hutang</option>
 </select>
+<div id="nabungBox" style="display:none">
+<label>Masuk bilik target mana?</label>
+<select id="pilihTarget"></select>
+</div>
 <input id="nama" placeholder="Nama (boleh kosong)">
 <select id="kategori">
 <option>Makan</option><option>Belanja Dapur</option>
@@ -118,9 +123,22 @@ $('authBox').style.display=user?'none':'block';
 $('app').style.display=user?'block':'none';
 if(user){$('siapa').innerText='Login: '+user.email;load();}
 });
+function getTargets(){
+try{
+let t=JSON.parse(localStorage.getItem('targets_'+user.id));
+if(Array.isArray(t))return t;
+let lama=JSON.parse(localStorage.getItem('target_'+user.id));
+if(lama)return[lama];
+}catch(e){}
+return[];
+}
+function simpanTargets(t){
+localStorage.setItem('targets_'+user.id,JSON.stringify(t));
+}
 function toggle(){
 let t=$('type').value;
 $('toBox').style.display=t=='tukar'?'block':'none';
+$('nabungBox').style.display=t=='nabung'?'block':'none';
 $('nama').placeholder=(t=='hutang'||t=='bayar_hutang')?
 'Nama orangnya (wajib)':'Nama (boleh kosong)';
 }
@@ -132,12 +150,21 @@ $('kursBox').innerHTML=($('type').value=='tukar'&&a&&b)?
 ' '+$('to_currency').value+'</small>':'';
 }
 function setTarget(){
-if(!$('tNama').value||!$('tJumlah').value){
+if(!$('tNama').value.trim()||!$('tJumlah').value){
 alert('Nama dan jumlah target isi dulu');return;
 }
-localStorage.setItem('target_'+user.id,JSON.stringify({
-nama:$('tNama').value,jumlah:+$('tJumlah').value,cur:$('tCur').value}));
+let t=getTargets();
+let nama=$('tNama').value.trim(),cur=$('tCur').value;
+let i=t.findIndex(x=>x.nama.toLowerCase()==nama.toLowerCase()&&x.cur==cur);
+let baru={nama:nama,jumlah:+$('tJumlah').value,cur:cur};
+if(i>=0)t[i]=baru;else t.push(baru);
+simpanTargets(t);
+$('tNama').value='';$('tJumlah').value='';
 render();
+}
+function hapusTarget(i){
+if(!confirm('Hapus target ini? Data nabungnya tetep ada.'))return;
+let t=getTargets();t.splice(i,1);simpanTargets(t);render();
 }
 async function load(){
 let r=await db.from('expenses').select('*')
@@ -146,36 +173,53 @@ if(r.error){$('list').innerHTML=r.error.message;return;}
 D=r.data||[];render();
 }
 function render(){
-let s={};
+let s={},tab={};
 D.forEach(x=>{
 let t=x.type||'pengeluaran';
 if(t=='pemasukan'||t=='hutang')
 s[x.currency]=(s[x.currency]||0)+ +x.amount;
-if(t=='pengeluaran'||t=='nabung'||t=='bayar_hutang')
+if(t=='pengeluaran'||t=='bayar_hutang')
 s[x.currency]=(s[x.currency]||0)- +x.amount;
+if(t=='nabung'){
+s[x.currency]=(s[x.currency]||0)- +x.amount;
+tab[x.currency]=(tab[x.currency]||0)+ +x.amount;
+}
 if(t=='tukar'){
 s[x.currency]=(s[x.currency]||0)- +x.amount;
 if(x.to_currency)s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount;
 }
 });
-$('saldo').innerHTML='<div class="card"><b>Saldo</b><br>'+
-Object.entries(s).map(([k,v])=>
-k+': '+v.toLocaleString()).join('<br>')+'</div>';
-let tg=null;
-try{tg=JSON.parse(localStorage.getItem('target_'+user.id));}catch(e){}
-if(tg){
-let kumpul=D.filter(x=>x.type=='nabung'&&x.currency==tg.cur)
+let semuaCur=[...new Set([...Object.keys(s),...Object.keys(tab)])];
+$('saldo').innerHTML='<div class="card"><b>Saldo pegangan</b><br>'+
+(semuaCur.length?semuaCur.map(c=>
+c+': '+(s[c]||0).toLocaleString()).join('<br>'):'Belum ada')+'</div>';
+$('tabunganBox').innerHTML='<div class="card"><b>Tabungan</b><br>'+
+(semuaCur.length?semuaCur.map(c=>
+c+': tabungan '+(tab[c]||0).toLocaleString()+
+' • total '+((s[c]||0)+(tab[c]||0)).toLocaleString()
+).join('<br>'):'Belum ada')+'</div>';
+let targets=getTargets();
+let pilihLama=$('pilihTarget').value;
+$('pilihTarget').innerHTML=targets.length?
+targets.map((tg,i)=>'<option value="'+i+'">'+
+tg.nama+' ('+tg.cur+')</option>').join(''):
+'<option value="">Belum ada target, nabung umum</option>';
+if(pilihLama)$('pilihTarget').value=pilihLama;
+$('targetBox').innerHTML=targets.map((tg,i)=>{
+let kumpul=D.filter(x=>x.type=='nabung'&&x.currency==tg.cur&&
+(x.title||'').toLowerCase()==tg.nama.toLowerCase())
 .reduce((a,x)=>a+ +x.amount,0);
 let pct=Math.min(100,Math.round(kumpul/tg.jumlah*100));
-$('targetBox').innerHTML='<div class="card"><b>Target: '+
-tg.nama+'</b><br>'+kumpul.toLocaleString()+' / '+
-tg.jumlah.toLocaleString()+' '+tg.cur+' ('+pct+'%)'+
+return '<div class="card"><b>Target: '+tg.nama+'</b><br>'+
+kumpul.toLocaleString()+' / '+tg.jumlah.toLocaleString()+
+' '+tg.cur+' ('+pct+'%)'+
 '<div style="background:#333;height:10px;border-radius:5px;margin:6px 0">'+
 '<div style="background:#38bdf8;height:10px;border-radius:5px;width:'+
 pct+'%"></div></div><small>Sisa '+
-Math.max(0,tg.jumlah-kumpul).toLocaleString()+' '+tg.cur+
-'</small></div>';
-}else $('targetBox').innerHTML='';
+Math.max(0,tg.jumlah-kumpul).toLocaleString()+' '+tg.cur+'</small>'+
+'<br><button class="del" style="width:auto;padding:7px 10px" '+
+'onclick="hapusTarget('+i+')">Hapus Target</button></div>';
+}).join('');
 let h={};
 D.forEach(x=>{
 if(x.type=='hutang'||x.type=='bayar_hutang'){
@@ -256,6 +300,11 @@ alert('Nama orangnya isi dulu');return;
 }
 let judul=$('nama').value.trim()||
 (t=='tukar'?'Tukar Uang':t=='nabung'?'Nabung':$('kategori').value);
+if(t=='nabung'){
+let targets=getTargets();
+let tg=targets[+$('pilihTarget').value];
+if(tg){judul=tg.nama;$('currency').value=tg.cur;}
+}
 let row={
 user_id:user.id,
 title:judul,
@@ -283,6 +332,10 @@ $('amount').value=x.amount;$('currency').value=x.currency;
 $('to_amount').value=x.to_amount||'';
 if(x.to_currency)$('to_currency').value=x.to_currency;
 $('tgl').value=(x.created_at||'').slice(0,10);
+let targets=getTargets();
+let i=targets.findIndex(tg=>
+tg.nama.toLowerCase()==(x.title||'').toLowerCase()&&tg.cur==x.currency);
+if(i>=0)$('pilihTarget').value=i;
 toggle();kurs();window.scrollTo(0,0);
 }
 async function hapus(id){
