@@ -40,7 +40,7 @@ list.innerHTML=data.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item|
 ${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
 <br><button class="del" onclick="del('${x.id}')">Hapus</button></div></div>`).join('')}
 async function save(){
-let row={name:nama.value,title:nama.value,amount:+amount.value,currency:currency.value,
+let row={title:nama.value,amount:+amount.value,currency:currency.value,
 category:category.value,type:type.value,
 to_amount:type.value=='tukar'?+to_amount.value:null,
 to_currency:type.value=='tukar'?to_currency.value:null};
