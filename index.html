@@ -19,6 +19,7 @@ small{color:#aaa}
 <body>
 <h2>Pengeluaran Yaman</h2>
 <div id="saldo"></div>
+<div id="ringkas"></div>
 <label>Filter bulan</label>
 <input id="fbln" type="month" onchange="load()">
 <select id="type" onchange="toggle()">
@@ -77,6 +78,18 @@ Object.entries(s).map(([k,v])=>
 k+': '+v.toLocaleString()).join('<br>')+'</div>';
 let f=$('fbln').value;
 let tampil=f?D.filter(x=>(x.created_at||'').startsWith(f)):D;
+let k={};
+tampil.forEach(x=>{
+if((x.type||'pengeluaran')=='pengeluaran'){
+let key=(x.category||'Lainnya')+' '+x.currency;
+k[key]=(k[key]||0)+ +x.amount;
+}
+});
+$('ringkas').innerHTML='<div class="card"><b>Pengeluaran per kategori</b><br>'+
+(Object.entries(k).length?
+Object.entries(k).sort((a,b)=>b[1]-a[1])
+.map(([a,b])=>a+': '+b.toLocaleString()).join('<br>')
+:'Belum ada')+'</div>';
 $('list').innerHTML=tampil.length?tampil.map(x=>
 '<div class="item"><div><b>'+(x.title||x.name||'-')+'</b><br>'+
 '<small>'+(x.type||'pengeluaran')+' • '+(x.category||'')+
