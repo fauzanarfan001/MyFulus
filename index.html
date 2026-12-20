@@ -87,11 +87,20 @@ let key=kat+' '+x.currency;
 k[key]=(k[key]||0)+ +x.amount;
 }
 });
+let ent=Object.entries(k).sort((a,b)=>b[1]-a[1]);
+let mx={};
+ent.forEach(([a,b])=>{
+let cur=a.split(' ').pop();
+if(!mx[cur]||b>mx[cur])mx[cur]=b;
+});
 $('ringkas').innerHTML='<div class="card"><b>Pengeluaran per kategori</b><br>'+
-(Object.entries(k).length?
-Object.entries(k).sort((a,b)=>b[1]-a[1])
-.map(([a,b])=>a+': '+b.toLocaleString()).join('<br>')
-:'Belum ada')+'</div>';
+(ent.length?ent.map(([a,b])=>{
+let cur=a.split(' ').pop();
+let pct=Math.round(b/mx[cur]*100);
+return a+': '+b.toLocaleString()+
+'<div style="background:#333;height:8px;border-radius:4px;margin:3px 0 9px">'+
+'<div style="background:#22c55e;height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
+}).join(''):'Belum ada')+'</div>';
 $('list').innerHTML=tampil.length?tampil.map(x=>
 '<div class="item"><div><b>'+(x.title||x.name||'-')+'</b><br>'+
 '<small>'+(x.type||'pengeluaran')+' • '+(x.category||'')+
