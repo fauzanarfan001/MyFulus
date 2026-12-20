@@ -6,9 +6,9 @@
 "background_color":"#0c221a",
 "theme_color":"#0c221a",
 "icons":[{
-"src":"data:image/svg+xml,[STRIPPED]",
+"src":"icon.jpg",
 "sizes":"512x512",
-"type":"image/svg+xml",
+"type":"image/jpeg",
 "purpose":"any"
 }]
 }
