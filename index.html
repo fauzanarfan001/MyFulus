@@ -11,7 +11,7 @@ button{background:#1f7a3d;border:0;font-weight:bold}
 .item{background:#1c1c1c;padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between}
 small{color:#aaa}.del{width:auto;background:#7a1f1f;padding:6px 10px}
 </style></head><body>
-<h2>Pengeluaran Yaman</h2><div id="saldo"></div>
+<h2>Pengeluaran Yaman</h2><div id="saldo"></div><div id="bulan"></div>
 <select id="type" onchange="toggle()">
 <option value="pengeluaran">Pengeluaran</option>
 <option value="pemasukan">Pemasukan</option>
@@ -35,7 +35,8 @@ async function load(){
 let {data,error}=await db.from('expenses').select('*').order('created_at',{ascending:false});
 if(error){list.innerHTML=error.message;return}
   let s={};data.forEach(x=>{let t=x.type||'pengeluaran';if(t=='pemasukan')s[x.currency]=(s[x.currency]||0)+ +x.amount;else if(t=='tukar'){s[x.currency]=(s[x.currency]||0)-x.amount;s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount}else s[x.currency]=(s[x.currency]||0)-x.amount});saldo.innerHTML='<div class="item"><b>Saldo</b><div>'+Object.entries(s).map(([k,v])=>v.toLocaleString()+' '+k).join('<br>')+'</div></div>';
-list.innerHTML=data.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item||'-'}</b><br>
+let b={};let n=new Date();data.forEach(x=>{let d=new Date(x.created_at);if((x.type||'pengeluaran')=='pengeluaran'&&d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear())b[x.currency]=(b[x.currency]||0)+ +x.amount});bulan.innerHTML='<div class="item"><b>Pengeluaran bulan ini</b><div>'+(Object.entries(b).map(([k,v])=>v.toLocaleString()+' '+k).join('<br>')||'0')+'</div></div>';
+  list.innerHTML=data.map(x=>`<div class="item"><div><b>${x.name||x.title||x.item||'-'}</b><br>
 <small>${x.type||'pengeluaran'} • ${x.category||''}</small></div>
 <div>${Number(x.amount).toLocaleString()} ${x.currency}
 ${x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+x.to_currency:''}
