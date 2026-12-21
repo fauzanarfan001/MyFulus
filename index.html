@@ -11,7 +11,7 @@
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#111;--card:#1e293b;--item:#1c1c1c;--input:#222;--text:#eee;--border:#444;--muted:#aaa;--btn:#2563eb;--abu:#374151}
 *{box-sizing:border-box}
@@ -237,6 +237,10 @@ let lang=localStorage.getItem('bahasa');
 if(!L[lang])lang='id';
 const t=k=>(L[lang]&&L[lang][k])||L.id[k]||k;
 const BUDGET={'Makan YER':20000,'Belanja Dapur YER':10000,'Transport YER':5000};
+if(!window.supabase){
+document.getElementById('authMsg').textContent='Gagal memuat library. Cek koneksi internet lalu muat ulang.';
+throw new Error('supabase-js tidak termuat');
+}
 const db=supabase.createClient(
 'https://wqfogkgkrqtnummzoveb.supabase.co',
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
@@ -342,7 +346,7 @@ $('nav').style.display='flex';
 }
 // bersihkan SEMUA state di memori & layar (dipakai saat logout / ganti akun)
 function resetState(){
-D=[];editId=null;saving=false;
+D=[];T=[];tDb=false;keepOpt=null;editId=null;saving=false;
 ['sheetTx','sheetTarget'].forEach(id=>$(id).hidden=true);
 ['email','pass','tNama','tJumlah','fbln','cari'].forEach(id=>$(id).value='');
 ['e_email','e_pass','authMsg','e_tNama','e_tJumlah'].forEach(id=>$(id).textContent='');
@@ -386,11 +390,12 @@ if(!user){resetState();tampilAuth();return;}
 tampilApp();
 $('siapa').textContent=user.email||user.id;
 // jangan panggil db langsung di callback auth; tunda, dan jangan muat ulang kalau user sama
-if(!sama){resetState();$('siapa').textContent=user.email||user.id;setTimeout(load,0);}
+if(!sama){resetState();$('siapa').textContent=user.email||user.id;setTimeout(()=>load(true),0);}
 });
 // ---------- target (disimpan per user di localStorage) ----------
 const NS=id=>'myfulus_targets:'+id;
-function getTargets(){
+let T=[],tDb=false,keepOpt=null;
+function lokalTargets(){
 if(!user)return[];
 try{
 let x=JSON.parse(localStorage.getItem(NS(user.id)));
@@ -402,27 +407,58 @@ if(lama1&&lama1.nama)return[lama1];
 }catch(e){}
 return[];
 }
-function simpanTargets(x){if(user)localStorage.setItem(NS(user.id),JSON.stringify(x));}
+function lokalSimpan(x){if(user)localStorage.setItem(NS(user.id),JSON.stringify(x));}
+const getTargets=()=>T;
+const petaT=v=>({id:v.id,nama:v.nama,jumlah:+v.jumlah,cur:v.cur});
+async function loadTargets(){
+T=[];tDb=false;
+let r=await db.from('targets').select('*').eq('user_id',user.id).order('created_at');
+if(r.error){T=lokalTargets();return;}
+tDb=true;T=r.data.map(petaT);
+let lokal=lokalTargets();
+if(!T.length&&lokal.length){
+let ins=await db.from('targets').insert(lokal.map(v=>({user_id:user.id,nama:v.nama,jumlah:v.jumlah,cur:v.cur}))).select();
+if(ins.error){tDb=false;T=lokal;}else T=ins.data.map(petaT);
+}
+}
 function bukaTarget(){
 ['tNama','tJumlah'].forEach(id=>{$(id).value='';E(id=='tNama'?'tNama':'tJumlah','');});
 buka('sheetTarget');
 }
-function setTarget(){
+async function setTarget(){
+if(saving)return;
 let nama=$('tNama').value.trim(),jml=Number($('tJumlah').value),ok=true;
 if(!E('tNama',nama?'':t('eTNama')))ok=false;
 if(!E('tJumlah',Number.isFinite(jml)&&jml>0?'':t('eTJml')))ok=false;
 if(!ok)return;
-let x=getTargets(),cur=$('tCur').value;
-let i=x.findIndex(v=>v.nama.toLowerCase()==nama.toLowerCase()&&v.cur==cur);
+let cur=$('tCur').value;
+saving=true;
+try{
+if(tDb){
+let ada=T.find(v=>v.nama.toLowerCase()==nama.toLowerCase()&&v.cur==cur);
+let r=ada?await db.from('targets').update({jumlah:jml}).eq('id',ada.id).eq('user_id',user.id):
+await db.from('targets').insert({user_id:user.id,nama:nama,jumlah:jml,cur:cur});
+if(r.error){E('tNama',r.error.message);return;}
+await loadTargets();
+}else{
+let x=T.slice(),i=x.findIndex(v=>v.nama.toLowerCase()==nama.toLowerCase()&&v.cur==cur);
 let baru={nama:nama,jumlah:jml,cur:cur};
 if(i>=0)x[i]=baru;else x.push(baru);
-simpanTargets(x);
+T=x;lokalSimpan(x);
+}
 tutup('sheetTarget');
 render();
+}finally{saving=false;}
 }
-function hapusTarget(i){
+async function hapusTarget(i){
 if(!confirm(t('yakinTarget')))return;
-let x=getTargets();x.splice(i,1);simpanTargets(x);render();
+let tg=T[i];if(!tg)return;
+if(tDb){
+let r=await db.from('targets').delete().eq('id',tg.id).eq('user_id',user.id);
+if(r.error){alert(r.error.message);return;}
+await loadTargets();
+}else{T.splice(i,1);lokalSimpan(T);}
+render();
 }
 // ---------- form transaksi ----------
 function toggle(){
@@ -439,7 +475,7 @@ $('kursBox').innerHTML=($('type').value=='tukar'&&a>0&&b>0)?
 ' '+$('to_currency').value+'</small>':'';
 }
 function resetForm(){
-editId=null;
+editId=null;keepOpt=null;
 $('type').value='pengeluaran';
 $('nama').value='';$('amount').value='';$('to_amount').value='';
 $('tgl').value=hariIni();
@@ -451,12 +487,22 @@ function bukaTx(){
 resetForm();
 buka('sheetTx');
 }
-async function load(){
+async function load(full){
 if(!user)return;
+let uid=user.id;
 $('list').innerHTML=t('memuat');
-let r=await db.from('expenses').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+let all=[],from=0,r;
+for(;;){
+r=await db.from('expenses').select('*').eq('user_id',uid)
+.order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+999);
 if(r.error){$('list').innerHTML=esc(r.error.message);return;}
-D=r.data||[];render();
+all=all.concat(r.data||[]);
+if(!r.data||r.data.length<1000)break;
+from+=1000;
+}
+if(full)await loadTargets();
+if(!user||user.id!==uid)return;
+D=all;render();
 }
 function render(){
 let s={},tab={};
@@ -480,9 +526,11 @@ $('tabunganBox').innerHTML='<div class="card"><b>'+t('tabungan')+'</b><br>'+
 (semuaCur.length?semuaCur.map(c=>c+': '+t('tabungan').toLowerCase()+' '+(tab[c]||0).toLocaleString()+
 ' • '+t('total')+' '+((s[c]||0)+(tab[c]||0)).toLocaleString()).join('<br>'):t('belum'))+'</div>';
 let targets=getTargets(),pilihLama=$('pilihTarget').value;
-$('pilihTarget').innerHTML=targets.length?
+let opsi=targets.length?
 targets.map((tg,i)=>'<option value="'+i+'">'+esc(tg.nama)+' ('+esc(tg.cur)+')</option>').join(''):
 '<option value="">'+t('belumTarget')+'</option>';
+if(keepOpt)opsi+='<option value="keep">'+esc(keepOpt.nama)+' ('+esc(keepOpt.cur)+')</option>';
+$('pilihTarget').innerHTML=opsi;
 if(pilihLama)$('pilihTarget').value=pilihLama;
 $('btnNewT').hidden=!targets.length;
 $('targetBox').innerHTML=targets.length?targets.map((tg,i)=>{
@@ -536,7 +584,7 @@ let ent=Object.entries(k).sort((a,b)=>b[1]-a[1]),mx={};
 ent.forEach(([a,b])=>{let cur=a.split(' ').pop();if(!mx[cur]||b>mx[cur])mx[cur]=b;});
 $('ringkas').innerHTML='<div class="card"><b>'+t('perKategori')+'</b><br>'+
 (ent.length?ent.map(([a,b])=>{
-let cur=a.split(' ').pop(),bud=BUDGET[a];
+let cur=a.split(' ').pop(),bud=f?BUDGET[a]:0;
 let pct=bud?Math.min(100,Math.round(b/bud*100)):Math.round(b/mx[cur]*100);
 let warna=bud&&b>=bud?'#dc2626':bud&&b>=bud*0.8?'#eab308':'#22c55e';
 let namaKat=a.slice(0,a.length-cur.length-1);
@@ -575,8 +623,9 @@ if(!E('tgl',tglValid(tgl)?'':t('eTgl')))ok=false;
 if(!ok||!user)return;
 let judul=judulIn||(tp=='tukar'?'Tukar Uang':tp=='nabung'?'Nabung':$('kategori').value);
 if(tp=='nabung'){
-let tg=getTargets()[+$('pilihTarget').value];
-if(tg){judul=tg.nama;$('currency').value=tg.cur;}
+let pv=$('pilihTarget').value;
+if(pv==='keep'&&keepOpt){judul=keepOpt.nama;}
+else if(pv!==''){let tg=getTargets()[+pv];if(tg){judul=tg.nama;$('currency').value=tg.cur;}}
 }
 let [y,m,d]=tgl.split('-').map(Number);
 let row={
@@ -616,7 +665,10 @@ if(x.to_currency)$('to_currency').value=x.to_currency;
 $('tgl').value=tglLokal(x.created_at)||hariIni();
 let i=getTargets().findIndex(tg=>
 tg.nama.toLowerCase()==(x.title||'').toLowerCase()&&tg.cur==x.currency);
+if(x.type=='nabung'){
 if(i>=0)$('pilihTarget').value=i;
+else{keepOpt={nama:x.title||'',cur:x.currency};render();$('pilihTarget').value='keep';}
+}
 $('txJudul').textContent=t('judulEdit');
 toggle();kurs();buka('sheetTx');
 }
