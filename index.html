@@ -14,7 +14,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
 <style>
-:root{--bg:#111;--card:#1e293b;--item:#1c1c1c;--input:#222;--text:#eee;--border:#444;--muted:#aaa;--btn:#2563eb;--abu:#374151;--track:#333;--danger:#f87171}
+:root{--bg:#111;--card:#1e293b;--item:#1c1c1c;--input:#222;--text:#eee;--border:#444;--muted:#aaa;--btn:#2563eb;--abu:#374151;--track:#333;--danger:#f87171;--in:#4ade80;--out:#f87171}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{font-family:sans-serif;background:var(--bg);color:var(--text);max-width:520px;margin:auto;padding:16px 16px 88px}
@@ -39,7 +39,18 @@ button.danger{background:transparent;border:1px solid #dc2626;color:var(--danger
 .empty p{margin:6px 0 10px;color:var(--muted)}
 .item{background:var(--item);padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px}
 .item>div{min-width:0;overflow-wrap:anywhere}
-.item .acts{display:flex;gap:6px;margin-top:6px}
+.item .acts{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.amt{font-variant-numeric:tabular-nums;font-weight:700}
+.pos{color:var(--in)}
+.neg{color:var(--out)}
+.line{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sec{margin:12px 0}
+.sech{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 10px;border-radius:8px;background:var(--card);border-left:4px solid var(--muted)}
+.sech span{font-size:13px;color:var(--muted)}
+.s-in .sech{border-left-color:var(--in)}.s-in .sech b{color:var(--in)}
+.s-out .sech{border-left-color:var(--out)}.s-out .sech b{color:var(--out)}
+.seg{width:auto;flex:1;padding:6px;font-size:13px;margin:4px 0}
+.seg.on{background:var(--btn);color:#fff;border-color:var(--btn)}
 .item .acts button{width:auto;padding:6px 10px;margin:0;font-size:14px}
 small,label{color:var(--muted)}
 label{display:block;font-size:13px;margin-top:6px}
@@ -327,12 +338,16 @@ Object.assign(L.id,{berulang:'Transaksi Berulang',tiapBulan:'Tiap bulan',tiapMin
 Object.assign(L.en,{berulang:'Recurring Transactions',tiapBulan:'Monthly',tiapMinggu:'Weekly',berikutnya:'Next',mulaiTgl:'Start date',ulangi:'Repeat',kosongBerulang:'No recurring transactions yet.',noDbBerulang:'This feature needs a "recurring" table in Supabase. Run the SQL first.',grafJudul:'Expenses, last 6 months',grafKosong:'No expenses yet.'});
 Object.assign(L.ms,{berulang:'Transaksi Berulang',tiapBulan:'Setiap bulan',tiapMinggu:'Setiap minggu',berikutnya:'Seterusnya',mulaiTgl:'Tarikh mula',ulangi:'Ulang',kosongBerulang:'Belum ada transaksi berulang.',noDbBerulang:'Ciri ini memerlukan jadual "recurring" di Supabase. Jalankan SQL dahulu.',grafJudul:'Perbelanjaan 6 bulan terakhir',grafKosong:'Belum ada perbelanjaan.'});
 Object.assign(L.ar,{berulang:'معاملات متكررة',tiapBulan:'كل شهر',tiapMinggu:'كل أسبوع',berikutnya:'التالي',mulaiTgl:'تاريخ البدء',ulangi:'التكرار',kosongBerulang:'لا توجد معاملات متكررة بعد.',noDbBerulang:'هذه الميزة تحتاج جدول "recurring" في Supabase. شغّل SQL أولا.',grafJudul:'المصروفات لآخر 6 أشهر',grafKosong:'لا توجد مصروفات بعد.'});
+Object.assign(L.id,{selisih:'Selisih',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Tabungan & Hutang',grafJudul:'Pemasukan & Pengeluaran',grafKosong:'Belum ada pemasukan atau pengeluaran.'});
+Object.assign(L.en,{selisih:'Net',gHarian:'Daily',gMingguan:'Weekly',gBulanan:'Monthly',secLain:'Exchange, Savings & Debt',grafJudul:'Income & Expenses',grafKosong:'No income or expenses yet.'});
+Object.assign(L.ms,{selisih:'Beza',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Simpanan & Hutang',grafJudul:'Pendapatan & Perbelanjaan',grafKosong:'Belum ada pendapatan atau perbelanjaan.'});
+Object.assign(L.ar,{selisih:'الفرق',gHarian:'يومي',gMingguan:'أسبوعي',gBulanan:'شهري',secLain:'صرف وادخار وديون',grafJudul:'الدخل والمصروفات',grafKosong:'لا يوجد دخل أو مصروفات بعد.'});
 let lang=localStorage.getItem('bahasa');
 if(!L[lang])lang='id';
 const t=k=>(L[lang]&&L[lang][k])||L.id[k]||k;
 const BUD_DEF={'Makan YER':20000,'Belanja Dapur YER':10000,'Transport YER':5000};
 let B={},bDb=false,bRows=[];
-let R=[],rDb=false,grafCur=null;
+let R=[],rDb=false,grafCur=null,grafMode='bulanan';
 if(!window.supabase){
 document.getElementById('authMsg').textContent='Gagal memuat library. Cek koneksi internet lalu muat ulang.';
 throw new Error('supabase-js tidak termuat');
@@ -365,7 +380,7 @@ return !msg;
 }
 const TEMA={
 gelap:{bg:'#111',card:'#1e293b',item:'#1c1c1c',input:'#222',text:'#eee',border:'#444',muted:'#aaa',btn:'#2563eb',abu:'#374151'},
-terang:{bg:'#f4f4f5',card:'#dbeafe',item:'#ffffff',input:'#ffffff',text:'#111',border:'#ccc',muted:'#666',btn:'#2563eb',abu:'#9ca3af',track:'#cbd5e1',danger:'#b91c1c'},
+terang:{bg:'#f4f4f5',card:'#dbeafe',item:'#ffffff',input:'#ffffff',text:'#111',border:'#ccc',muted:'#666',btn:'#2563eb',abu:'#9ca3af',track:'#cbd5e1',danger:'#b91c1c',in:'#15803d',out:'#b91c1c'},
 biru:{bg:'#0b1e3a',card:'#14315e',item:'#10294d',input:'#14315e',text:'#eaf2ff',border:'#2b4c7e',muted:'#a9c2e8',btn:'#0ea5e9',abu:'#334155'},
 hijau:{bg:'#0c221a',card:'#173d2c',item:'#122e21',input:'#173d2c',text:'#eafff3',border:'#2a5c44',muted:'#a7d7bc',btn:'#16a34a',abu:'#365314'},
 ungu:{bg:'#1e1033',card:'#35205c',item:'#2a184a',input:'#35205c',text:'#f3eaff',border:'#55357f',muted:'#c4aee8',btn:'#9333ea',abu:'#4c1d95'},
@@ -376,7 +391,7 @@ function gantiTema(){
 let nama=$('tema').value;
 localStorage.setItem('tema',nama);
 let x=TEMA[nama]||TEMA.gelap;
-['track','danger'].forEach(k=>document.documentElement.style.removeProperty('--'+k));
+['track','danger','in','out'].forEach(k=>document.documentElement.style.removeProperty('--'+k));
 for(let k in x)document.documentElement.style.setProperty('--'+k,x[k]);
 }
 function gantiBahasa(){
@@ -693,11 +708,11 @@ if(x.to_currency)s[x.to_currency]=(s[x.to_currency]||0)+ +x.to_amount;
 }
 });
 let semuaCur=[...new Set([...Object.keys(s),...Object.keys(tab)])];
-$('saldo').innerHTML='<div class="card"><b>'+t('saldo')+'</b><br>'+
-(semuaCur.length?semuaCur.map(c=>c+': '+(s[c]||0).toLocaleString()).join('<br>'):t('belum'))+'</div>';
-$('tabunganBox').innerHTML='<div class="card"><b>'+t('tabungan')+'</b><br>'+
-(semuaCur.length?semuaCur.map(c=>c+': '+t('tabungan').toLowerCase()+' '+(tab[c]||0).toLocaleString()+
-' • '+t('total')+' '+((s[c]||0)+(tab[c]||0)).toLocaleString()).join('<br>'):t('belum'))+'</div>';
+$('saldo').innerHTML='<div class="card"><b>'+t('saldo')+'</b>'+
+(semuaCur.length?semuaCur.map(c=>'<div class="line"><span>'+esc(c)+'</span><span class="amt'+((s[c]||0)<0?' neg':'')+'">'+(s[c]||0).toLocaleString()+'</span></div>').join(''):'<br>'+t('belum'))+'</div>';
+$('tabunganBox').innerHTML='<div class="card"><b>'+t('tabungan')+'</b>'+
+(semuaCur.length?semuaCur.map(c=>'<div class="line"><span>'+esc(c)+'</span><span><span class="amt">'+(tab[c]||0).toLocaleString()+
+'</span> <small>• '+t('total')+' '+((s[c]||0)+(tab[c]||0)).toLocaleString()+'</small></span></div>').join(''):'<br>'+t('belum'))+'</div>';
 let targets=getTargets(),pilihLama=$('pilihTarget').value;
 let opsi=targets.length?
 targets.map((tg,i)=>'<option value="'+i+'">'+esc(tg.nama)+' ('+esc(tg.cur)+')</option>').join(''):
@@ -729,8 +744,8 @@ h[key]=(h[key]||0)+(x.type=='hutang'?+x.amount:-x.amount);
 }
 });
 let hEnt=Object.entries(h).filter(([a,b])=>Math.abs(b)>0.000001);
-$('hutangBox').innerHTML='<div class="card"><b>'+t('sisaHutang')+'</b><br>'+
-(hEnt.length?hEnt.map(([a,b])=>esc(hn[a])+': '+b.toLocaleString()).join('<br>'):t('gakHutang'))+'</div>';
+$('hutangBox').innerHTML='<div class="card"><b>'+t('sisaHutang')+'</b>'+
+(hEnt.length?hEnt.map(([a,b])=>'<div class="line"><span>'+esc(hn[a])+'</span><span class="amt neg">'+b.toLocaleString()+'</span></div>').join(''):'<br>'+t('gakHutang'))+'</div>';
 let f=$('fbln').value;
 let bulanData=f?D.filter(x=>tglLokal(x.created_at).startsWith(f)):D;
 let masuk={},keluar={};
@@ -740,9 +755,15 @@ if(tp=='pemasukan'||tp=='hutang'||tp=='tarik_tabungan')masuk[x.currency]=(masuk[
 if(tp=='pengeluaran'||tp=='nabung'||tp=='bayar_hutang')keluar[x.currency]=(keluar[x.currency]||0)+ +x.amount;
 });
 let curs=[...new Set([...Object.keys(masuk),...Object.keys(keluar)])];
-$('total').innerHTML='<div class="card"><b>'+t('totalJudul')+' '+(f||t('semuaBulan'))+'</b><br>'+
-(curs.length?curs.map(c=>c+': '+t('masuk')+' '+(masuk[c]||0).toLocaleString()+
-' • '+t('keluar')+' '+(keluar[c]||0).toLocaleString()).join('<br>'):t('belum'))+'</div>';
+$('total').innerHTML='<div class="card"><b>'+t('totalJudul')+' '+(f||t('semuaBulan'))+'</b>'+
+(curs.length?curs.map(c=>{
+let m=masuk[c]||0,k=keluar[c]||0,n=m-k;
+return '<div style="margin-top:8px"><b>'+esc(c)+'</b>'+
+'<div class="line"><span class="pos">▲ '+t('masuk')+'</span><span class="amt pos">'+m.toLocaleString()+'</span></div>'+
+'<div class="line"><span class="neg">▼ '+t('keluar')+'</span><span class="amt neg">'+k.toLocaleString()+'</span></div>'+
+'<div class="line" style="border-top:1px solid var(--border);margin-top:3px;padding-top:3px"><span>'+t('selisih')+'</span>'+
+'<span class="amt'+(n<0?' neg':n>0?' pos':'')+'">'+(n>0?'+':'')+n.toLocaleString()+'</span></div></div>';
+}).join(''):'<br>'+t('belum'))+'</div>';
 let q=$('cari').value.toLowerCase();
 let tampil=q?bulanData.filter(x=>((x.title||x.name||'')+' '+(x.category||'')).toLowerCase().includes(q)):bulanData;
 let k={};
@@ -760,26 +781,46 @@ let cur=a.split(' ').pop(),bud=f?B[a]:0;
 let pct=bud?Math.min(100,Math.round(b/bud*100)):Math.round(b/mx[cur]*100);
 let warna=bud&&b>=bud?'#dc2626':bud&&b>=bud*0.8?'#eab308':'#22c55e';
 let namaKat=a.slice(0,a.length-cur.length-1);
-return esc(katTeks(namaKat))+' '+cur+': '+b.toLocaleString()+(bud?' / '+bud.toLocaleString():'')+
+return esc(katTeks(namaKat))+' '+cur+': <span class="amt neg">'+b.toLocaleString()+'</span>'+(bud?' / '+bud.toLocaleString():'')+
 '<div style="background:var(--track);height:8px;border-radius:4px;margin:3px 0 9px">'+
 '<div style="background:'+warna+';height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
 }).join(''):t('belum'))+(!f&&Object.keys(B).length?'<small>'+t('pilihBulanBud')+'</small>':'')+'</div>';
 renderGrafik();
 $('btnAddTx1').hidden=!D.length;
-$('list').innerHTML=!D.length?
-'<div class="card empty"><p>'+t('kosongTx')+'</p><button onclick="bukaTx()">'+t('tambahTxPertama')+'</button></div>':
-tampil.length?tampil.map(x=>
-'<div class="item"><div><b>'+esc(judulTampil(x))+'</b><br>'+
-'<small>'+t(x.type||'pengeluaran')+((x.type||'pengeluaran')=='pengeluaran'?' • '+esc(katTeks(x.category||'Lainnya')):'')+
-' • '+tglLokal(x.created_at)+'</small></div>'+
-'<div>'+Number(x.amount).toLocaleString()+' '+esc(x.currency)+
+renderDaftar(tampil);
+}
+function itemHtml(x){
+let tp=x.type||'pengeluaran';
+let cls=(tp=='pemasukan'||tp=='hutang'||tp=='tarik_tabungan')?'pos':(tp=='pengeluaran'||tp=='nabung'||tp=='bayar_hutang')?'neg':'';
+let tanda=cls=='pos'?'+':cls=='neg'?'−':'';
+return '<div class="item"><div><b>'+esc(judulTampil(x))+'</b><br>'+
+'<small>'+t(tp)+(tp=='pengeluaran'?' • '+esc(katTeks(x.category||'Lainnya')):'')+' • '+tglLokal(x.created_at)+'</small></div>'+
+'<div style="text-align:end"><span class="amt '+cls+'">'+tanda+Number(x.amount).toLocaleString()+' '+esc(x.currency)+'</span>'+
 (x.to_amount?'<br>→ '+Number(x.to_amount).toLocaleString()+' '+esc(x.to_currency)+
-'<br><small>1 '+esc(x.currency)+' = '+
-(x.to_amount/x.amount).toLocaleString(undefined,{maximumFractionDigits:4})+
+'<br><small>1 '+esc(x.currency)+' = '+(x.to_amount/x.amount).toLocaleString(undefined,{maximumFractionDigits:4})+
 ' '+esc(x.to_currency)+'</small>':'')+
 '<div class="acts"><button class="secondary" onclick="editData(\''+esc(x.id)+'\')">'+t('edit')+'</button>'+
-'<button class="danger" onclick="hapus(\''+esc(x.id)+'\')">'+t('hapus')+'</button></div>'+
-'</div></div>').join(''):'<div class="card empty"><p>'+t('belumData')+'</p></div>';
+'<button class="danger" onclick="hapus(\''+esc(x.id)+'\')">'+t('hapus')+'</button></div></div></div>';
+}
+function renderDaftar(tampil){
+if(!D.length){
+$('list').innerHTML='<div class="card empty"><p>'+t('kosongTx')+'</p><button onclick="bukaTx()">'+t('tambahTxPertama')+'</button></div>';
+return;
+}
+if(!tampil.length){$('list').innerHTML='<div class="card empty"><p>'+t('belumData')+'</p></div>';return;}
+let g={in:[],out:[],lain:[]};
+tampil.forEach(x=>{
+let tp=x.type||'pengeluaran';
+(tp=='pemasukan'?g.in:tp=='pengeluaran'?g.out:g.lain).push(x);
+});
+let sec=(cls,judul,arr)=>{
+let tot={};
+arr.forEach(x=>{tot[x.currency]=(tot[x.currency]||0)+ +x.amount;});
+let ring=cls=='lain'?'':Object.entries(tot).map(([c,v])=>c+' '+v.toLocaleString()).join(' • ');
+return '<div class="sec s-'+cls+'"><div class="sech"><b>'+judul+' ('+arr.length+')</b>'+(ring?'<span>'+esc(ring)+'</span>':'')+'</div>'+
+(arr.length?arr.map(itemHtml).join(''):'<small>'+t('belumData')+'</small>')+'</div>';
+};
+$('list').innerHTML=sec('in',t('pemasukan'),g.in)+sec('out',t('pengeluaran'),g.out)+sec('lain',t('secLain'),g.lain);
 }
 async function save(){
 if(saving)return;
@@ -872,13 +913,37 @@ m+=1;if(m>12){m=1;y+=1;}
 return fmt(y,m,Math.min(anchor,new Date(y,m,0).getDate()));
 }
 // ---------- grafik pengeluaran 6 bulan terakhir (per mata uang, tidak dijumlah lintas mata uang) ----------
+function awalMinggu(ds){
+let [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d);
+dt.setDate(d-((dt.getDay()+6)%7));
+return fmt(dt.getFullYear(),dt.getMonth()+1,dt.getDate());
+}
 function renderGrafik(){
+let now=new Date(),bk=[],kunci;
+if(grafMode=='harian'){
+for(let i=13;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);bk.push({k:fmt(d.getFullYear(),d.getMonth()+1,d.getDate()),l:String(d.getDate())});}
+kunci=ds=>ds;
+}else if(grafMode=='mingguan'){
+for(let i=7;i>=0;i--){
+let d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i*7);
+let k=awalMinggu(fmt(d.getFullYear(),d.getMonth()+1,d.getDate()));
+bk.push({k:k,l:(+k.slice(8))+'/'+(+k.slice(5,7))});
+}
+kunci=awalMinggu;
+}else{
+for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);bk.push({k:d.getFullYear()+'-'+pad(d.getMonth()+1),l:d.toLocaleDateString(lang,{month:'short'})});}
+kunci=ds=>ds.slice(0,7);
+}
+let idx={};bk.forEach((b,i)=>{idx[b.k]=i;});
 let per={},tot={};
 D.forEach(x=>{
-if((x.type||'pengeluaran')!='pengeluaran')return;
-let c=x.currency,m=tglLokal(x.created_at).slice(0,7);
-per[c]=per[c]||{};per[c][m]=(per[c][m]||0)+ +x.amount;
-tot[c]=(tot[c]||0)+ +x.amount;
+let tp=x.type||'pengeluaran';
+if(tp!='pemasukan'&&tp!='pengeluaran')return;
+let c=x.currency;tot[c]=(tot[c]||0)+1;
+let i=idx[kunci(tglLokal(x.created_at))];
+if(i===undefined)return;
+per[c]=per[c]||bk.map(()=>({m:0,k:0}));
+per[c][i][tp=='pemasukan'?'m':'k']+= +x.amount;
 });
 let curs=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
 if(!curs.length){
@@ -886,20 +951,25 @@ $('grafBox').innerHTML='<div class="card"><b>'+t('grafJudul')+'</b><br><small>'+
 return;
 }
 if(!curs.includes(grafCur))grafCur=curs[0];
-let now=new Date(),bln=[];
-for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);bln.push(d.getFullYear()+'-'+pad(d.getMonth()+1));}
-let v=bln.map(k=>(per[grafCur]||{})[k]||0),mx=Math.max(...v,1);
+let v=per[grafCur]||bk.map(()=>({m:0,k:0}));
+let mx=Math.max(1,...v.map(b=>Math.max(b.m,b.k)));
+let nf=new Intl.NumberFormat(lang,{notation:'compact',maximumFractionDigits:1});
+let showVal=grafMode!='harian',H=90;
+let bar=(n,cls)=>'<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">'+
+'<small style="font-size:9px;max-width:100%;overflow:hidden">'+(showVal&&n?nf.format(n):'')+'</small>'+
+'<div style="width:100%;background:var(--'+cls+');border-radius:3px 3px 0 0;height:'+Math.max(Math.round(n/mx*H),n?2:0)+'px"></div></div>';
+let totM=v.reduce((a,b)=>a+b.m,0),totK=v.reduce((a,b)=>a+b.k,0);
+let modes=['harian','mingguan','bulanan'].map(m=>'<button class="secondary seg'+(m==grafMode?' on':'')+'" onclick="grafMode=\''+m+'\';render()">'+
+t(m=='harian'?'gHarian':m=='mingguan'?'gMingguan':'gBulanan')+'</button>').join('');
 $('grafBox').innerHTML='<div class="card"><b>'+t('grafJudul')+'</b>'+
-'<select onchange="grafCur=this.value;render()" style="width:auto;padding:6px;margin:6px 0;font-size:14px">'+
+'<div class="row">'+modes+'</div>'+
+'<select onchange="grafCur=this.value;render()" style="width:auto;padding:6px;margin:4px 0 8px;font-size:14px">'+
 curs.map(c=>'<option'+(c==grafCur?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'+
-'<div style="display:flex;align-items:flex-end;gap:6px;height:120px">'+
-bln.map((k,i)=>'<div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end">'+
-'<small style="font-size:10px;overflow:hidden;text-overflow:ellipsis">'+(v[i]?Math.round(v[i]).toLocaleString():'')+'</small>'+
-'<div style="background:var(--btn);border-radius:4px 4px 0 0;margin-top:2px;height:'+Math.max(Math.round(v[i]/mx*90),v[i]?3:0)+'px"></div></div>').join('')+'</div>'+
-'<div style="display:flex;gap:6px">'+bln.map(k=>{
-let [y,m]=k.split('-').map(Number);
-return '<small style="flex:1;text-align:center;font-size:11px">'+new Date(y,m-1,1).toLocaleDateString(lang,{month:'short'})+'</small>';
-}).join('')+'</div></div>';
+'<div style="display:flex;gap:4px;align-items:flex-end;height:'+(H+16)+'px">'+
+bk.map((b,i)=>'<div style="flex:1;min-width:0;display:flex;gap:1px;align-items:flex-end;height:100%">'+bar(v[i].m,'in')+bar(v[i].k,'out')+'</div>').join('')+'</div>'+
+'<div style="display:flex;gap:4px">'+bk.map(b=>'<small style="flex:1;text-align:center;font-size:10px;overflow:hidden">'+esc(b.l)+'</small>').join('')+'</div>'+
+'<div class="line" style="margin-top:8px"><span class="pos">▲ '+t('pemasukan')+'</span><span class="amt pos">'+totM.toLocaleString()+'</span></div>'+
+'<div class="line"><span class="neg">▼ '+t('pengeluaran')+'</span><span class="amt neg">'+totK.toLocaleString()+'</span></div></div>';
 }
 // ---------- transaksi berulang (disimpan di database, dibuat otomatis saat aplikasi dibuka) ----------
 async function loadRecurring(){
