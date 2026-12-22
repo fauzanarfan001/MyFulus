@@ -746,7 +746,7 @@ $('total').innerHTML='<div class="card"><b>'+t('totalJudul')+' '+(f||t('semuaBul
 let q=$('cari').value.toLowerCase();
 let tampil=q?bulanData.filter(x=>((x.title||x.name||'')+' '+(x.category||'')).toLowerCase().includes(q)):bulanData;
 let k={};
-tampil.forEach(x=>{
+bulanData.forEach(x=>{
 if((x.type||'pengeluaran')=='pengeluaran'){
 let key=cap(x.category)+' '+x.currency;
 k[key]=(k[key]||0)+ +x.amount;
@@ -821,6 +821,10 @@ to_amount:tp=='tukar'?Number($('to_amount').value):null,
 to_currency:tp=='tukar'?$('to_currency').value:null,
 created_at:new Date(y,m-1,d,12).toISOString()
 };
+if(editId){
+let ori=D.find(v=>String(v.id)==String(editId));
+if(ori&&tglLokal(ori.created_at)===tgl)delete row.created_at;
+}
 saving=true;$('btnSimpan').disabled=true;
 try{
 let r=editId?
@@ -1069,7 +1073,8 @@ return '"'+s.replace(/"/g,'""')+'"';
 }
 function exportCSV(){
 let rows=[['tanggal','nama','kategori','type','jumlah','mata_uang','dapat','mata_uang_tujuan']];
-let fb=$('fbln').value,dataCsv=fb?D.filter(x=>tglLokal(x.created_at).startsWith(fb)):D;
+let fb=$('fbln').value,qc=$('cari').value.toLowerCase();
+let dataCsv=D.filter(x=>(!fb||tglLokal(x.created_at).startsWith(fb))&&(!qc||((x.title||x.name||'')+' '+(x.category||'')).toLowerCase().includes(qc)));
 dataCsv.forEach(x=>rows.push([tglLokal(x.created_at),x.title||x.name||'',x.category||'',
 x.type||'pengeluaran',x.amount,x.currency,x.to_amount||'',x.to_currency||'']));
 let csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n')+'\n';
@@ -1078,7 +1083,7 @@ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
 a.download='myfulus'+(fb?'-'+fb:'')+'.csv';
 a.click();
 }
-$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+['email','pass'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')login();}));
 $('tema').value=localStorage.getItem('tema')||'gelap';
 gantiTema();
 applyLang();
