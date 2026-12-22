@@ -275,12 +275,14 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 <div class="panel">
 <div class="sh"><b id="setJudul">Pengaturan</b><button class="quiet" onclick="tutup('sheetSet')">✕</button></div>
 
+<label id="lblBahasa" for="bahasa">Bahasa</label>
 <select id="bahasa" onchange="gantiBahasa()">
 <option value="id">Bahasa Indonesia</option>
 <option value="ar">العربية</option>
 <option value="en">English</option>
 <option value="ms">Bahasa Melayu</option>
 </select>
+<label id="lblTema" for="tema">Tema</label>
 <select id="tema" onchange="gantiTema()">
 <option value="gelap">Malam</option>
 <option value="terang">Pagi</option>
@@ -360,10 +362,10 @@ Object.assign(L.id,{berulang:'Transaksi Berulang',tiapBulan:'Tiap bulan',tiapMin
 Object.assign(L.en,{berulang:'Recurring Transactions',tiapBulan:'Monthly',tiapMinggu:'Weekly',berikutnya:'Next',mulaiTgl:'Start date',ulangi:'Repeat',kosongBerulang:'No recurring transactions yet.',noDbBerulang:'This feature needs a "recurring" table in Supabase. Run the SQL first.',grafJudul:'Expenses, last 6 months',grafKosong:'No expenses yet.'});
 Object.assign(L.ms,{berulang:'Transaksi Berulang',tiapBulan:'Setiap bulan',tiapMinggu:'Setiap minggu',berikutnya:'Seterusnya',mulaiTgl:'Tarikh mula',ulangi:'Ulang',kosongBerulang:'Belum ada transaksi berulang.',noDbBerulang:'Ciri ini memerlukan jadual "recurring" di Supabase. Jalankan SQL dahulu.',grafJudul:'Perbelanjaan 6 bulan terakhir',grafKosong:'Belum ada perbelanjaan.'});
 Object.assign(L.ar,{berulang:'معاملات متكررة',tiapBulan:'كل شهر',tiapMinggu:'كل أسبوع',berikutnya:'التالي',mulaiTgl:'تاريخ البدء',ulangi:'التكرار',kosongBerulang:'لا توجد معاملات متكررة بعد.',noDbBerulang:'هذه الميزة تحتاج جدول "recurring" في Supabase. شغّل SQL أولا.',grafJudul:'المصروفات لآخر 6 أشهر',grafKosong:'لا توجد مصروفات بعد.'});
-Object.assign(L.id,{selisih:'Selisih',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Tabungan & Hutang',grafJudul:'Pemasukan & Pengeluaran',grafKosong:'Belum ada pemasukan atau pengeluaran.'});
-Object.assign(L.en,{selisih:'Net',gHarian:'Daily',gMingguan:'Weekly',gBulanan:'Monthly',secLain:'Exchange, Savings & Debt',grafJudul:'Income & Expenses',grafKosong:'No income or expenses yet.'});
-Object.assign(L.ms,{selisih:'Beza',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Simpanan & Hutang',grafJudul:'Pendapatan & Perbelanjaan',grafKosong:'Belum ada pendapatan atau perbelanjaan.'});
-Object.assign(L.ar,{selisih:'الفرق',gHarian:'يومي',gMingguan:'أسبوعي',gBulanan:'شهري',secLain:'صرف وادخار وديون',grafJudul:'الدخل والمصروفات',grafKosong:'لا يوجد دخل أو مصروفات بعد.'});
+Object.assign(L.id,{selisih:'Selisih',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Tabungan & Hutang',grafJudul:'Pemasukan & Pengeluaran',grafKosong:'Belum ada pemasukan atau pengeluaran.',lBahasa:'Bahasa',lTema:'Tema'});
+Object.assign(L.en,{selisih:'Net',gHarian:'Daily',gMingguan:'Weekly',gBulanan:'Monthly',secLain:'Exchange, Savings & Debt',grafJudul:'Income & Expenses',grafKosong:'No income or expenses yet.',lBahasa:'Language',lTema:'Theme'});
+Object.assign(L.ms,{selisih:'Beza',gHarian:'Harian',gMingguan:'Mingguan',gBulanan:'Bulanan',secLain:'Tukar, Simpanan & Hutang',grafJudul:'Pendapatan & Perbelanjaan',grafKosong:'Belum ada pendapatan atau perbelanjaan.',lBahasa:'Bahasa',lTema:'Tema'});
+Object.assign(L.ar,{selisih:'الفرق',gHarian:'يومي',gMingguan:'أسبوعي',gBulanan:'شهري',secLain:'صرف وادخار وديون',grafJudul:'الدخل والمصروفات',grafKosong:'لا يوجد دخل أو مصروفات بعد.',lBahasa:'اللغة',lTema:'المظهر'});
 let lang=localStorage.getItem('bahasa');
 if(!L[lang])lang='id';
 const t=k=>(L[lang]&&L[lang][k])||L.id[k]||k;
@@ -467,6 +469,7 @@ $('lblBKat').textContent=t('lKat');$('lblBJml').textContent=t('batasBulan');
 $('email').placeholder=t('emailPh');$('pass').placeholder=t('passPh');
 $('btnLogin').textContent=t('loginBtn');$('btnLupa').textContent=t('lupa');
 $('btnSemua').textContent=t('semuaBulan');$('setJudul').textContent=t('pengaturan');
+$('lblBahasa').textContent=t('lBahasa');$('lblTema').textContent=t('lTema');
 $('btnBerulang').textContent=t('berulang');$('berJudul').textContent=t('berulang');
 $('lblRJenis').textContent=t('lJenis');$('lblRNama').textContent=t('nama');$('lblRKat').textContent=t('lKat');
 $('lblRJml').textContent=t('jumlah');$('lblRFreq').textContent=t('ulangi');$('lblRTgl').textContent=t('mulaiTgl');
