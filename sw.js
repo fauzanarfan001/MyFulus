@@ -1,5 +1,5 @@
-const V='myfulus-v3';
-const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const V='myfulus-v4';
+const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','icon.png'];
 self.addEventListener('install',e=>{
 e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
