@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon.png">
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
@@ -89,6 +89,7 @@ label{display:block;font-size:13px;margin-top:6px}
 <div id="tabunganBox"></div>
 <div id="hutangBox"></div>
 <div id="total"></div>
+<div id="grafBox"></div>
 <div id="ringkas"></div>
 <button class="secondary addBud" onclick="bukaBudget()">Atur Anggaran</button>
 </section>
@@ -98,6 +99,7 @@ label{display:block;font-size:13px;margin-top:6px}
 <button class="addTx grow" id="btnAddTx1" onclick="bukaTx()">+ Tambah Transaksi</button>
 <button class="secondary grow" id="btnCsv" onclick="exportCSV()">Export CSV</button>
 </div>
+<button class="secondary" id="btnBerulang" onclick="bukaBerulang()">Transaksi Berulang</button>
 <div id="list"></div>
 </section>
 
@@ -265,6 +267,39 @@ label{display:block;font-size:13px;margin-top:6px}
 <button onclick="simpanPw()" id="btnPw">Simpan</button>
 </div>
 </div>
+<div id="sheetBerulang" class="sheet" hidden>
+<div class="panel">
+<div class="sh"><b id="berJudul">Transaksi Berulang</b><button class="quiet" onclick="tutup('sheetBerulang')">✕</button></div>
+<div id="rNoDb" class="err" hidden></div>
+<div id="rForm">
+<label id="lblRJenis">Jenis</label>
+<select id="rJenis" onchange="rToggle()"><option value="pengeluaran">Pengeluaran</option><option value="pemasukan">Pemasukan</option></select>
+<label id="lblRNama">Nama</label>
+<input id="rNama" placeholder="Nama (boleh kosong)">
+<label id="lblRKat">Kategori</label>
+<select id="rKat"></select>
+<label id="lblRJml">Jumlah</label>
+<div class="row">
+<div class="grow">
+<input id="rJumlah" type="number" inputmode="decimal" step="any" min="0" placeholder="Jumlah">
+<div class="err" id="e_rJumlah"></div>
+</div>
+<select id="rCur" style="width:35%">
+<option>YER</option><option>SAR</option><option>USD</option><option>IDR</option>
+<option>OMR</option><option>MYR</option><option>EGP</option><option>JOD</option>
+</select>
+</div>
+<label id="lblRFreq">Ulangi</label>
+<select id="rFreq"><option value="bulanan">Tiap bulan</option><option value="mingguan">Tiap minggu</option></select>
+<label id="lblRTgl">Mulai tanggal</label>
+<input id="rTgl" type="date">
+<div class="err" id="e_rTgl"></div>
+<button onclick="simpanBerulang()" id="btnRSimpan">Simpan</button>
+</div>
+<div id="rList"></div>
+<button class="secondary" onclick="tutup('sheetBerulang')" id="btnTutupR">Tutup</button>
+</div>
+</div>
 <script>
 const L={
 id:{judul:'MyFulus',daftar:'Daftar',daftarOk:'Daftar berhasil, sekarang Login',targetBaru:'Target baru, contoh: HP',jumlahTarget:'Jumlah target',tambahTarget:'Tambah Target',filterBulan:'Filter bulan',cari:'Cari nama / kategori... (cuma buat nyari)',pengeluaran:'Pengeluaran',pemasukan:'Pemasukan',tukar:'Tukar Uang',nabung:'Nabung',hutang:'Hutang (pinjam)',bayar_hutang:'Bayar Hutang',bilik:'Masuk bilik target mana?',nama:'Nama (boleh kosong)',namaOrang:'Nama orangnya (wajib)',jumlah:'Jumlah',dapat:'Dapat jumlah',simpan:'Simpan',memuat:'Memuat...',saldo:'Saldo pegangan',tabungan:'Tabungan',total:'total',target:'Target',sisa:'Sisa',hapusTarget:'Hapus Target',sisaHutang:'Sisa Hutang',gakHutang:'Gak ada hutang',semuaBulan:'semua bulan',masuk:'masuk',keluar:'keluar',perKategori:'Pengeluaran per kategori',belum:'Belum ada',belumData:'Belum ada data',edit:'Edit',hapus:'Hapus',kurs:'Kurs',belumTarget:'Belum ada target, nabung umum',isiTarget:'Nama dan jumlah target isi dulu',isiJumlah:'Jumlah isi dulu (harus lebih dari 0)',isiOrang:'Nama orangnya isi dulu',yakinHapus:'Hapus data ini?',yakinTarget:'Hapus target ini? Data nabungnya tetep ada.',kat:{Makan:'Makan','Belanja Dapur':'Belanja Dapur',Transport:'Transport','Tempat Tinggal':'Tempat Tinggal','Listrik & Air':'Listrik & Air','Internet & Pulsa':'Internet & Pulsa',Kuliah:'Kuliah','Kitab & Buku':'Kitab & Buku','Alat Tulis':'Alat Tulis','Visa & Iqomah':'Visa & Iqomah','Paspor & Dokumen':'Paspor & Dokumen','Tiket & Perjalanan':'Tiket & Perjalanan',Kesehatan:'Kesehatan',Obat:'Obat',Pakaian:'Pakaian',Laundry:'Laundry','Kebersihan & Mandi':'Kebersihan & Mandi',Hadiah:'Hadiah','Sedekah & Zakat':'Sedekah & Zakat',Hutang:'Hutang','Kiriman Keluarga':'Kiriman Keluarga',Hiburan:'Hiburan',Olahraga:'Olahraga','Servis & Perbaikan':'Servis & Perbaikan',Lainnya:'Lainnya'}},
@@ -288,11 +323,16 @@ Object.assign(L.id,{lupa:'Lupa password?',lupaOk:'Link reset password sudah diki
 Object.assign(L.en,{lupa:'Forgot password?',lupaOk:'Reset link sent. Check your email.',daftarCek:'Sign up successful. If asked, confirm via email, then Login.',eKred:'Wrong email or password',eBelumKonf:'Email not confirmed. Check your inbox.',eSudahAda:'Email already registered. Please Login.',pwBaru:'New password',pengaturan:'Settings',lJenis:'Type',lKat:'Category',totalJudul:'Total',emailPh:'Email',passPh:'Password',loginBtn:'Login',eBayar:'Exceeds remaining debt'});
 Object.assign(L.ms,{lupa:'Lupa kata laluan?',lupaOk:'Pautan tetapan semula dihantar. Semak e-mel anda.',daftarCek:'Pendaftaran berjaya. Jika diminta, sahkan melalui e-mel, kemudian Log Masuk.',eKred:'E-mel atau kata laluan salah',eBelumKonf:'E-mel belum disahkan. Semak peti masuk.',eSudahAda:'E-mel sudah didaftarkan. Sila Log Masuk.',pwBaru:'Kata laluan baharu',pengaturan:'Tetapan',lJenis:'Jenis',lKat:'Kategori',totalJudul:'Jumlah',emailPh:'E-mel',passPh:'Kata laluan',loginBtn:'Log Masuk',eBayar:'Melebihi baki hutang'});
 Object.assign(L.ar,{lupa:'نسيت كلمة المرور؟',lupaOk:'تم إرسال رابط إعادة التعيين. تحقق من بريدك.',daftarCek:'تم إنشاء الحساب. إن طُلب، أكد عبر البريد ثم سجل الدخول.',eKred:'البريد أو كلمة المرور غير صحيحة',eBelumKonf:'البريد غير مؤكد. تحقق من الوارد.',eSudahAda:'البريد مسجل مسبقا. سجل الدخول.',pwBaru:'كلمة مرور جديدة',pengaturan:'الإعدادات',lJenis:'النوع',lKat:'الفئة',totalJudul:'المجموع',emailPh:'البريد الإلكتروني',passPh:'كلمة المرور',loginBtn:'دخول',eBayar:'يتجاوز الدين المتبقي'});
+Object.assign(L.id,{berulang:'Transaksi Berulang',tiapBulan:'Tiap bulan',tiapMinggu:'Tiap minggu',berikutnya:'Berikutnya',mulaiTgl:'Mulai tanggal',ulangi:'Ulangi',kosongBerulang:'Belum ada transaksi berulang.',noDbBerulang:'Fitur ini butuh tabel "recurring" di Supabase. Jalankan SQL-nya dulu.',grafJudul:'Pengeluaran 6 bulan terakhir',grafKosong:'Belum ada pengeluaran.'});
+Object.assign(L.en,{berulang:'Recurring Transactions',tiapBulan:'Monthly',tiapMinggu:'Weekly',berikutnya:'Next',mulaiTgl:'Start date',ulangi:'Repeat',kosongBerulang:'No recurring transactions yet.',noDbBerulang:'This feature needs a "recurring" table in Supabase. Run the SQL first.',grafJudul:'Expenses, last 6 months',grafKosong:'No expenses yet.'});
+Object.assign(L.ms,{berulang:'Transaksi Berulang',tiapBulan:'Setiap bulan',tiapMinggu:'Setiap minggu',berikutnya:'Seterusnya',mulaiTgl:'Tarikh mula',ulangi:'Ulang',kosongBerulang:'Belum ada transaksi berulang.',noDbBerulang:'Ciri ini memerlukan jadual "recurring" di Supabase. Jalankan SQL dahulu.',grafJudul:'Perbelanjaan 6 bulan terakhir',grafKosong:'Belum ada perbelanjaan.'});
+Object.assign(L.ar,{berulang:'معاملات متكررة',tiapBulan:'كل شهر',tiapMinggu:'كل أسبوع',berikutnya:'التالي',mulaiTgl:'تاريخ البدء',ulangi:'التكرار',kosongBerulang:'لا توجد معاملات متكررة بعد.',noDbBerulang:'هذه الميزة تحتاج جدول "recurring" في Supabase. شغّل SQL أولا.',grafJudul:'المصروفات لآخر 6 أشهر',grafKosong:'لا توجد مصروفات بعد.'});
 let lang=localStorage.getItem('bahasa');
 if(!L[lang])lang='id';
 const t=k=>(L[lang]&&L[lang][k])||L.id[k]||k;
 const BUD_DEF={'Makan YER':20000,'Belanja Dapur YER':10000,'Transport YER':5000};
 let B={},bDb=false,bRows=[];
+let R=[],rDb=false,grafCur=null;
 if(!window.supabase){
 document.getElementById('authMsg').textContent='Gagal memuat library. Cek koneksi internet lalu muat ulang.';
 throw new Error('supabase-js tidak termuat');
@@ -390,6 +430,14 @@ $('lblBKat').textContent=t('lKat');$('lblBJml').textContent=t('batasBulan');
 $('email').placeholder=t('emailPh');$('pass').placeholder=t('passPh');
 $('btnLogin').textContent=t('loginBtn');$('btnLupa').textContent=t('lupa');
 $('btnSemua').textContent=t('semuaBulan');$('setJudul').textContent=t('pengaturan');
+$('btnBerulang').textContent=t('berulang');$('berJudul').textContent=t('berulang');
+$('lblRJenis').textContent=t('lJenis');$('lblRNama').textContent=t('nama');$('lblRKat').textContent=t('lKat');
+$('lblRJml').textContent=t('jumlah');$('lblRFreq').textContent=t('ulangi');$('lblRTgl').textContent=t('mulaiTgl');
+$('rNama').placeholder=t('nama');$('rJumlah').placeholder=t('jumlah');
+$('btnRSimpan').textContent=t('simpan');$('btnTutupR').textContent=t('tutup');
+[...$('rJenis').options].forEach(o=>o.text=t(o.value));
+[...$('rFreq').options].forEach(o=>o.text=t(o.value=='bulanan'?'tiapBulan':'tiapMinggu'));
+let rk=$('rKat'),rv=rk.value;rk.innerHTML=$('kategori').innerHTML;rk.value=rv||rk.options[0].value;
 $('pwJudul').textContent=t('pwBaru');$('btnPw').textContent=t('simpan');$('pw1').placeholder=t('pwBaru');
 toggle();
 }
@@ -419,14 +467,14 @@ $('nav').style.display='flex';
 }
 // bersihkan SEMUA state di memori & layar (dipakai saat logout / ganti akun)
 function resetState(){
-D=[];T=[];tDb=false;B={};bDb=false;bRows=[];keepOpt=null;editId=null;saving=false;
+D=[];T=[];tDb=false;B={};bDb=false;bRows=[];R=[];rDb=false;grafCur=null;keepOpt=null;editId=null;saving=false;
 ['sheetTx','sheetTarget'].forEach(id=>$(id).hidden=true);
 ['email','pass','tNama','tJumlah','fbln','cari'].forEach(id=>$(id).value='');
 ['e_email','e_pass','authMsg','e_tNama','e_tJumlah'].forEach(id=>$(id).textContent='');
 ['email','pass','tNama','tJumlah'].forEach(id=>$(id).classList.remove('bad'));
 $('btnSimpan').disabled=false;
 resetForm();
-['saldo','tabunganBox','hutangBox','total','ringkas','list','targetBox'].forEach(id=>$(id).innerHTML='');
+['saldo','tabunganBox','hutangBox','total','ringkas','list','targetBox','grafBox'].forEach(id=>$(id).innerHTML='');
 $('siapa').textContent='';
 $('pilihTarget').innerHTML='';
 pindah('ringkas');
@@ -612,6 +660,7 @@ async function load(full){
 if(!user)return;
 let uid=user.id;
 $('list').innerHTML=t('memuat');
+if(full){await loadTargets();await loadBudgets();await loadRecurring();await prosesBerulang();}
 let all=[],from=0,r;
 for(;;){
 r=await db.from('expenses').select('*').eq('user_id',uid)
@@ -621,7 +670,6 @@ all=all.concat(r.data||[]);
 if(!r.data||r.data.length<1000)break;
 from+=1000;
 }
-if(full){await loadTargets();await loadBudgets();}
 if(!user||user.id!==uid)return;
 D=all;render();
 }
@@ -716,6 +764,7 @@ return esc(katTeks(namaKat))+' '+cur+': '+b.toLocaleString()+(bud?' / '+bud.toLo
 '<div style="background:var(--track);height:8px;border-radius:4px;margin:3px 0 9px">'+
 '<div style="background:'+warna+';height:8px;border-radius:4px;width:'+pct+'%"></div></div>';
 }).join(''):t('belum'))+(!f&&Object.keys(B).length?'<small>'+t('pilihBulanBud')+'</small>':'')+'</div>';
+renderGrafik();
 $('btnAddTx1').hidden=!D.length;
 $('list').innerHTML=!D.length?
 '<div class="card empty"><p>'+t('kosongTx')+'</p><button onclick="bukaTx()">'+t('tambahTxPertama')+'</button></div>':
@@ -809,6 +858,120 @@ async function hapus(id){
 if(!confirm(t('yakinHapus')))return;
 let r=await db.from('expenses').delete().eq('id',id).eq('user_id',user.id);
 if(r.error)alert(r.error.message);else load();
+}
+const pad=n=>String(n).padStart(2,'0');
+const fmt=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+function tglBerikut(tgl,freq,anchor){
+let [y,m,d]=tgl.split('-').map(Number);
+if(freq=='mingguan'){let dt=new Date(y,m-1,d+7);return fmt(dt.getFullYear(),dt.getMonth()+1,dt.getDate());}
+m+=1;if(m>12){m=1;y+=1;}
+return fmt(y,m,Math.min(anchor,new Date(y,m,0).getDate()));
+}
+// ---------- grafik pengeluaran 6 bulan terakhir (per mata uang, tidak dijumlah lintas mata uang) ----------
+function renderGrafik(){
+let per={},tot={};
+D.forEach(x=>{
+if((x.type||'pengeluaran')!='pengeluaran')return;
+let c=x.currency,m=tglLokal(x.created_at).slice(0,7);
+per[c]=per[c]||{};per[c][m]=(per[c][m]||0)+ +x.amount;
+tot[c]=(tot[c]||0)+ +x.amount;
+});
+let curs=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+if(!curs.length){
+$('grafBox').innerHTML='<div class="card"><b>'+t('grafJudul')+'</b><br><small>'+t('grafKosong')+'</small></div>';
+return;
+}
+if(!curs.includes(grafCur))grafCur=curs[0];
+let now=new Date(),bln=[];
+for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);bln.push(d.getFullYear()+'-'+pad(d.getMonth()+1));}
+let v=bln.map(k=>(per[grafCur]||{})[k]||0),mx=Math.max(...v,1);
+$('grafBox').innerHTML='<div class="card"><b>'+t('grafJudul')+'</b>'+
+'<select onchange="grafCur=this.value;render()" style="width:auto;padding:6px;margin:6px 0;font-size:14px">'+
+curs.map(c=>'<option'+(c==grafCur?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'+
+'<div style="display:flex;align-items:flex-end;gap:6px;height:120px">'+
+bln.map((k,i)=>'<div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end">'+
+'<small style="font-size:10px;overflow:hidden;text-overflow:ellipsis">'+(v[i]?Math.round(v[i]).toLocaleString():'')+'</small>'+
+'<div style="background:var(--btn);border-radius:4px 4px 0 0;margin-top:2px;height:'+Math.max(Math.round(v[i]/mx*90),v[i]?3:0)+'px"></div></div>').join('')+'</div>'+
+'<div style="display:flex;gap:6px">'+bln.map(k=>{
+let [y,m]=k.split('-').map(Number);
+return '<small style="flex:1;text-align:center;font-size:11px">'+new Date(y,m-1,1).toLocaleDateString(lang,{month:'short'})+'</small>';
+}).join('')+'</div></div>';
+}
+// ---------- transaksi berulang (disimpan di database, dibuat otomatis saat aplikasi dibuka) ----------
+async function loadRecurring(){
+let r=await db.from('recurring').select('*').eq('user_id',user.id).order('next_date');
+if(r.error){rDb=false;R=[];return;}
+rDb=true;R=r.data||[];
+}
+async function prosesBerulang(){
+if(!rDb||!user)return;
+let hari=hariIni();
+for(let r of R){
+if(r.next_date>hari)continue;
+let tgl=r.next_date,rows=[],n=0;
+while(tgl<=hari&&n<24){
+let [y,m,d]=tgl.split('-').map(Number);
+rows.push({user_id:user.id,title:r.title,category:r.category,amount:+r.amount,currency:r.currency,type:r.type,created_at:new Date(y,m-1,d,12).toISOString()});
+tgl=tglBerikut(tgl,r.freq,r.anchor_day);n++;
+}
+// kunci: hanya satu perangkat yang berhasil memajukan next_date, jadi tidak ada transaksi dobel
+let u=await db.from('recurring').update({next_date:tgl}).eq('id',r.id).eq('user_id',user.id).eq('next_date',r.next_date).select();
+if(u.error||!u.data||!u.data.length)continue;
+let ins=await db.from('expenses').insert(rows);
+if(ins.error)await db.from('recurring').update({next_date:r.next_date}).eq('id',r.id).eq('user_id',user.id);
+}
+await loadRecurring();
+}
+function rToggle(){
+let peng=$('rJenis').value=='pengeluaran';
+$('rKat').style.display=peng?'block':'none';
+$('lblRKat').style.display=peng?'block':'none';
+}
+function renderBerulang(){
+$('rNoDb').hidden=rDb;$('rNoDb').textContent=rDb?'':t('noDbBerulang');
+$('rForm').hidden=!rDb;
+$('rList').innerHTML=!rDb?'':R.length?R.map(r=>
+'<div class="item"><div><b>'+esc(judulTampil({title:r.title,category:r.category,type:r.type}))+'</b><br>'+
+'<small>'+t(r.type)+' • '+Number(r.amount).toLocaleString()+' '+esc(r.currency)+' • '+t(r.freq=='bulanan'?'tiapBulan':'tiapMinggu')+
+'<br>'+t('berikutnya')+': '+esc(r.next_date)+'</small></div>'+
+'<div><button class="danger" style="width:auto;padding:6px 10px;font-size:14px;margin:0" data-id="'+esc(r.id)+
+'" onclick="hapusBerulang(this.dataset.id)">'+t('hapus')+'</button></div></div>').join(''):
+'<small>'+t('kosongBerulang')+'</small>';
+}
+function bukaBerulang(){
+$('rTgl').value=hariIni();$('rJumlah').value='';$('rNama').value='';
+E('rJumlah','');E('rTgl','');
+rToggle();renderBerulang();buka('sheetBerulang');
+}
+async function simpanBerulang(){
+if(saving||!rDb)return;
+let tp=$('rJenis').value,jml=Number($('rJumlah').value),tgl=$('rTgl').value,ok=true;
+if(!E('rJumlah',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))ok=false;
+if(!E('rTgl',tglValid(tgl)?'':t('eTgl')))ok=false;
+if(!ok)return;
+let nama=$('rNama').value.trim()||(tp=='pemasukan'?'Pemasukan':$('rKat').value);
+saving=true;
+try{
+let r=await db.from('recurring').insert({user_id:user.id,title:nama,
+category:tp=='pengeluaran'?$('rKat').value:'Lainnya',amount:jml,currency:$('rCur').value,
+type:tp,freq:$('rFreq').value,anchor_day:Number(tgl.split('-')[2]),next_date:tgl});
+if(r.error){E('rJumlah',r.error.message);return;}
+$('rNama').value='';$('rJumlah').value='';
+await loadRecurring();
+await prosesBerulang();
+await load(false);
+renderBerulang();
+}finally{saving=false;}
+}
+async function hapusBerulang(id){
+if(saving)return;
+if(!confirm(t('yakinHapus')))return;
+saving=true;
+try{
+let r=await db.from('recurring').delete().eq('id',id).eq('user_id',user.id);
+if(r.error){alert(r.error.message);return;}
+await loadRecurring();renderBerulang();
+}finally{saving=false;}
 }
 function sisaHutang(nama,cur,excl){
 let n=nama.trim().toLowerCase();
