@@ -105,6 +105,13 @@ const CLOUD_TEXT={
  ar:{cloudHint:'تتم مزامنة المحافظ والتحويلات والفئات والاختصارات والأسعار والملاحظات والصور مع هذا الحساب.',cloudLegacy:'توجد بيانات محلية قديمة. نزّل نسخة منها أو ادمج العناصر المفقودة في السحابة.',cloudMerge:'دمج البيانات المحلية القديمة',cloudDownload:'تنزيل نسخة البيانات المحلية',cloudMergeAsk:'دمج العناصر المحلية المفقودة؟ لن تستبدل البيانات السحابية الموجودة وقد تستعاد عناصر سبق حذفها.',cloudConflict:'لم يتأكد الحفظ. أعد المزامنة وتحقق من البيانات قبل المحاولة مجددا.',cloudMergeOK:'تم فحص البيانات القديمة ودمجها.',cloudBusy:'جار الحفظ في السحابة…',cloudSeed:'جار نقل البيانات المحلية إلى السحابة…',cloudStaleEdit:'تغيرت البيانات منذ فتح النموذج. أعد فتح المعاملة.',cloudLocalCopy:'لا تزال النسخة المحلية القديمة على هذا الجهاز.'}
 };
 for(const k of Object.keys(CLOUD_TEXT))Object.assign(L[k],CLOUD_TEXT[k]);
+const PERF_TEXT={
+ id:{moreRows:'Tampilkan lebih banyak',photoLoading:'Memuat foto struk…',photoError:'Foto tidak dapat dimuat. Sinkronkan atau coba lagi.',photoOpen:'Lihat foto struk',backupPreparing:'Menyiapkan backup lengkap…',backupPhotoError:'Backup belum selesai. Foto atau data berubah/gagal dimuat. Coba lagi.'},
+ en:{moreRows:'Show more',photoLoading:'Loading receipt…',photoError:'Receipt cannot be loaded. Sync or try again.',photoOpen:'View receipt',backupPreparing:'Preparing full backup…',backupPhotoError:'Backup not completed. Data or receipts changed or failed to load. Try again.'},
+ ms:{moreRows:'Tunjukkan lagi',photoLoading:'Memuat foto resit…',photoError:'Foto gagal dimuat. Segerakkan atau cuba lagi.',photoOpen:'Lihat foto resit',backupPreparing:'Menyediakan sandaran lengkap…',backupPhotoError:'Sandaran belum selesai. Data atau foto berubah atau gagal dimuat. Cuba lagi.'},
+ ar:{moreRows:'عرض المزيد',photoLoading:'جار تحميل صورة الإيصال…',photoError:'تعذر تحميل الصورة. أعد المزامنة أو حاول مجددا.',photoOpen:'عرض صورة الإيصال',backupPreparing:'جار إعداد النسخة الاحتياطية الكاملة…',backupPhotoError:'لم تكتمل النسخة الاحتياطية. تغيرت البيانات أو تعذر تحميلها. حاول مجددا.'}
+};
+for(const k of Object.keys(PERF_TEXT))Object.assign(L[k],PERF_TEXT[k]);
 let lang=localStorage.getItem('bahasa');
 if(!Object.hasOwn(L,lang))lang='id';
 const t=k=>(Object.hasOwn(L[lang],k)?L[lang][k]:Object.hasOwn(L.id,k)?L.id[k]:String(k));
@@ -120,7 +127,12 @@ const db=supabase.createClient(
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
 let D=[],editId=null,user=null,saving=false;
 let dataReady=false,loading=false,loadEpoch=0,syncState='syncLoading',newTxId=null,recurringWarning=false;
-let cloudRev=null,editRev=null,legacyAvailable=false,legacyPresent=false;
+let cloudRev=null,editRev=null,legacyAvailable=false,legacyPresent=false,legacyChecked=false;
+// In-memory, account-scoped receipt flags and a bounded image cache. No image cache on disk.
+const RECEIPT_CACHE=new Map();
+let photoSeq=0,photoBusy=false,photoInputSeq=0,photoInputBusy=false,searchTimer=null;
+const LIST_STEP=50;
+let listLimits={},listFilterKey='';
 const $=id=>document.getElementById(id);
 const cap=s=>String(s||'Lainnya').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const katTeks=v=>Object.hasOwn(L[lang].kat,cap(v))?L[lang].kat[cap(v)]:cap(v);
@@ -246,15 +258,27 @@ function legacyExtras(){
 function legacyHasData(x){
  return x.cats.length||x.wallets.length||x.wtr.length||x.presets.length||Object.keys(x.txw).length||Object.keys(x.notes).length||Object.keys(x.receipts).length||!!x.rates.base;
 }
+function updateLegacyStatus(){
+ if(!legacyChecked){legacyPresent=!!legacyHasData(legacyExtras());legacyChecked=true;}
+ legacyAvailable=legacyPresent&&!localStorage.getItem(legacyKey());
+}
+// Legacy storage is untouched; changes made by another tab invalidate this light status cache.
+window.addEventListener?.('storage',event=>{
+ if(user&&(event.key===null||EXTRA_KEYS.some(k=>event.key===lsKey(k))||event.key===legacyKey()))legacyChecked=false;
+});
 function markLegacy(){
  try{localStorage.setItem(legacyKey(),'1');}catch(e){/* Original local data remains untouched; warning may reappear. */}
- legacyAvailable=false;
+ legacyAvailable=false;legacyChecked=true;
 }
 function cloudSnapshot(){
  return {cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,receipts:RECEIPTS,presets:PRESETS,rates:RATES};
 }
 function normalCloud(value){
- const x=cleanExtras(JSON.parse(JSON.stringify(value)),true);
+ // Internal receipt state may contain presence flags. Imported/legacy JSON still requires actual JPEG strings.
+ const entries=Object.entries(value.receipts||{});
+ for(const [k,v] of entries)if(!validUUID(k)||!(v===true||validReceipt(v)))throw Error('invalid receipt state');
+ const x=cleanExtras(JSON.parse(JSON.stringify({...value,receipts:{}})),true);
+ x.receipts=Object.fromEntries(entries);
  x.wallets=[...new Set([...x.wallets,...Object.values(x.txw),...x.wtr.flatMap(v=>[v.dari,v.ke]),...x.presets.map(v=>v.dompet).filter(Boolean)])];
  if(!x.wallets.length)x.wallets=[t('dompetTunai')];
  return x;
@@ -282,10 +306,18 @@ function mergeLegacy(local,rows){
   wtr:[...tr.values()],presets:[...pr.values()],rates:cloud.rates.base?cloud.rates:x.rates,
   notes:{...x.notes,...cloud.notes},txw:{...x.txw,...cloud.txw},receipts:{...x.receipts,...cloud.receipts}};
 }
+function receiptFlags(value){return Object.fromEntries(Object.keys(value).map(k=>[k,true]));}
+function cacheReceipt(id,src){
+ if(!validReceipt(src))throw Error('invalid image');
+ RECEIPT_CACHE.delete(id);RECEIPT_CACHE.set(id,src);
+ while(RECEIPT_CACHE.size>8)RECEIPT_CACHE.delete(RECEIPT_CACHE.keys().next().value);
+}
 function receiptDiff(before,after){
  const patch=Object.create(null);
  for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
-  if(before[k]!==after[k])patch[k]=Object.hasOwn(after,k)?after[k]:null;
+  if(before[k]===after[k])continue;
+  if(after[k]===true){if(!Object.hasOwn(before,k))throw Error('cannot create unloaded receipt');continue;}
+  patch[k]=Object.hasOwn(after,k)?after[k]:null;
  }
  return patch;
 }
@@ -301,7 +333,10 @@ async function commitCloud(value,action='none',row=null,seed=false){
   const r=await db.rpc('myfulus_commit_extras',{p_expected:expected,p_state:state,p_receipts:patch,p_action:action,p_expense:row});
   if(!active())return false;
   if(r.error||!Number.isSafeInteger(Number(r.data))||Number(r.data)!==expected+1)throw Error('unconfirmed');
-  applyCloud(next);
+  // A confirmed CAS makes existing flags authoritative; only confirmed new images are cached.
+  RECEIPT_CACHE.clear();
+  for(const [id,image] of Object.entries(patch))if(image!==null)cacheReceipt(id,image);
+  applyCloud({...next,receipts:receiptFlags(receipts)});
   cloudRev=Number(r.data);
   return true;
  }catch(e){
@@ -321,43 +356,84 @@ async function mutateCloud(next){
   return ok;
  }finally{if(user?.id===uid&&loadEpoch===epoch){saving=false;setSync(syncState);}}
 }
-async function fetchCloudExtras(rows,active,initialRevision){
+async function currentRevision(uid){
+ const r=await db.from('myfulus_extra_state').select('revision').eq('user_id',uid).maybeSingle();
+ if(r.error)throw Error('revision check');
+ return r.data?Number(r.data.revision):null;
+}
+async function fetchCloudExtras(rows,active,initialState){
  const uid=user.id;
- const read=()=>db.from('myfulus_extra_state').select('revision,payload').eq('user_id',uid).maybeSingle();
- const r=await read();if(!active()||r.error)return false;
- if((r.data?Number(r.data.revision):null)!==initialRevision)return false;
- if(!r.data){
-  // First upgraded device initializes from its own local data only.
+ if(!active())return false;
+ if(!initialState){
+  // Only the first upgraded device seeds its own legacy data.
   setSync('cloudSeed');
   const original=legacyExtras();legacyPresent=!!legacyHasData(original);
-  const legacy=restrictLocalExtras(original,rows);
-  // Seed via CAS so simultaneous first logins cannot replace each other's data.
-  if(!await commitCloud(legacy,'none',null,true)||!active())return false;
+  if(!await commitCloud(restrictLocalExtras(original,rows),'none',null,true)||!active())return false;
   markLegacy();return true;
  }
- const version=Number(r.data.revision);
+ const version=Number(initialState.revision);
  if(!Number.isSafeInteger(version)||version<1)return false;
  let receipts={};
  if(cloudRev===version)receipts=RECEIPTS;
  else{
-  // Page receipts separately; never put all photo data into localStorage.
-  for(let offset=0;;offset+=5){
-   const page=await db.from('myfulus_receipts').select('expense_id,image_data').eq('user_id',uid).order('expense_id').range(offset,offset+4);
+  // Get only receipt IDs; a JPEG will be fetched when opened or backed up.
+  for(let offset=0;;offset+=500){
+   const page=await db.from('myfulus_receipts').select('expense_id').eq('user_id',uid).order('expense_id').range(offset,offset+499);
    if(!active()||page.error)return false;
    const list=page.data||[];
-   for(const v of list){if(!validUUID(v.expense_id)||!validReceipt(v.image_data))return false;receipts[v.expense_id]=v.image_data;}
-   if(list.length<5)break;
+   for(const v of list){if(!validUUID(v.expense_id)||Object.hasOwn(receipts,v.expense_id))return false;receipts[v.expense_id]=true;}
+   if(list.length<500)break;
   }
-  const latest=await read();
-  if(!active()||latest.error||Number(latest.data?.revision)!==version)return false;
  }
- const x=normalCloud({...r.data.payload,receipts});
- // Ignore orphan metadata in the active view if an old client deleted a row.
- const clean=restrictLocalExtras(x,rows);
- if(!active())return false;
+ // Always recheck, even if the revision matched our cache before reading the ledger.
+ if(!active()||await currentRevision(uid)!==version||!active())return false;
+ const clean=restrictLocalExtras(normalCloud({...initialState.payload,receipts}),rows);
+ if(cloudRev!==version)RECEIPT_CACHE.clear();
+ else for(const id of RECEIPT_CACHE.keys())if(!Object.hasOwn(clean.receipts,id))RECEIPT_CACHE.delete(id);
  cloudRev=version;applyCloud(clean);
- legacyPresent=!!legacyHasData(legacyExtras());legacyAvailable=legacyPresent&&!localStorage.getItem(legacyKey());
+ updateLegacyStatus();
  return true;
+}
+async function getReceipt(id){
+ const uid=user?.id,epoch=loadEpoch,rev=cloudRev;
+ const active=()=>user?.id===uid&&loadEpoch===epoch&&cloudRev===rev&&dataReady&&!loading;
+ if(!uid||!active()||!validUUID(id)||!Object.hasOwn(RECEIPTS,id))throw Error('receipt unavailable');
+ if(RECEIPT_CACHE.has(id)){
+  const src=RECEIPT_CACHE.get(id);cacheReceipt(id,src);return src;
+ }
+ const r=await db.from('myfulus_receipts').select('image_data').eq('user_id',uid).eq('expense_id',id).maybeSingle();
+ if(!active()||r.error||!validReceipt(r.data?.image_data))throw Error('receipt unavailable');
+ if(await currentRevision(uid)!==rev||!active())throw Error('receipt changed');
+ cacheReceipt(id,r.data.image_data);return r.data.image_data;
+}
+async function openReceipt(id,fromForm=false){
+ if(!canWrite()||saving)return;
+ const seq=++photoSeq,uid=user.id,epoch=loadEpoch;
+ const active=()=>seq===photoSeq&&user?.id===uid&&loadEpoch===epoch&&
+  (!fromForm? !$('p-trans').hidden : String(editId)===id&&pendingFoto===null&&!$('sheetTx').hidden);
+ photoBusy=true;
+ try{
+  toast(t('photoLoading'));
+  const src=await getReceipt(id);
+  if(active())lihatFoto(src);
+ }catch(e){if(active())toast(t('photoError'),true);}
+ finally{if(seq===photoSeq)photoBusy=false;}
+}
+async function fetchBackupReceipts(uid,epoch,rev,ids){
+ const active=()=>user?.id===uid&&loadEpoch===epoch&&cloudRev===rev&&dataReady&&!loading;
+ const images={};
+ for(let i=0;i<ids.length;i+=5){
+  if(!active())throw Error('account changed');
+  const batch=ids.slice(i,i+5);
+  const r=await db.from('myfulus_receipts').select('expense_id,image_data').eq('user_id',uid).in('expense_id',batch);
+  if(!active()||r.error||!Array.isArray(r.data)||r.data.length!==batch.length)throw Error('backup receipts incomplete');
+  for(const v of r.data){
+   if(!batch.includes(v.expense_id)||Object.hasOwn(images,v.expense_id)||!validReceipt(v.image_data))throw Error('invalid backup photo');
+   images[v.expense_id]=v.image_data;
+  }
+ }
+ if(await currentRevision(uid)!==rev||!active())throw Error('backup changed');
+ return images;
 }
 async function mergeLegacyDevice(){
  if(!legacyAvailable||!canWrite()||saving)return;
@@ -546,8 +622,8 @@ window.scrollTo(0,0);
 function buka(id){$(id).hidden=false;}
 function tutup(id){
 $(id).hidden=true;
-if(id=='sheetTx')resetForm();
-if(id=='sheetFoto')$('fotoBig').removeAttribute('src');
+if(id=='sheetTx'){photoSeq++;photoBusy=false;resetForm();}
+if(id=='sheetFoto'){photoSeq++;photoBusy=false;$('fotoBig').removeAttribute('src');}
 if(id==='sheetPw'){$('pw1').value='';$('pw2').value='';if(recoveryUid){recoveryUid=null;logout();}}
 }
 document.addEventListener('click',e=>{
@@ -578,7 +654,7 @@ $('btnPriv').hidden=false;$('setTools').hidden=false;
 }
 // bersihkan SEMUA state di memori & layar (dipakai saat logout / ganti akun)
 function resetState(){
-loadEpoch++;dataReady=false;loading=false;recurringWarning=false;newTxId=null;cloudRev=null;editRev=null;legacyAvailable=false;legacyPresent=false;setSync('syncLoading');
+loadEpoch++;photoSeq++;photoBusy=false;RECEIPT_CACHE.clear();clearTimeout(searchTimer);searchTimer=null;listLimits={};listFilterKey='';legacyChecked=false;dataReady=false;loading=false;recurringWarning=false;newTxId=null;cloudRev=null;editRev=null;legacyAvailable=false;legacyPresent=false;setSync('syncLoading');
 recoveryUid=null;if(cfResolve){const resolve=cfResolve;cfResolve=null;resolve(false);}
 $('fotoBig').removeAttribute('src');
 D=[];T=[];tDb=false;B={};bDb=false;bRows=[];R=[];rDb=false;grafCur=null;keepOpt=null;editId=null;saving=false;
@@ -589,7 +665,7 @@ CATS=[];WALLETS=[];TXW={};WTR=[];NOTES={};RECEIPTS={};PRESETS=[];RATES={base:'',
 if($('fUrut'))$('fUrut').value='baru';
 ['e_email','e_pass','authMsg','e_tNama','e_tJumlah','f_amount','f_to_amount','f_tJumlah','f_bJumlah','f_rJumlah'].forEach(id=>{if($(id))$(id).textContent='';});
 ['email','pass','tNama','tJumlah'].forEach(id=>$(id).classList.remove('bad'));
-$('btnSimpan').disabled=false;
+$('btnSimpan').disabled=false;$('btnExpJson').disabled=false;$('btnExpJson').textContent=t('expJson');
 resetForm();
 ['alertBox','saldo','dompetBox','estimasiBox','insightBox','tabunganBox','hutangBox','piutangBox','total','ringkas','list','targetBox','grafBox','presetBox'].forEach(id=>{if($(id))$(id).innerHTML='';});
 $('siapa').textContent='';
@@ -706,9 +782,9 @@ function lokalSimpan(x){if(user)localStorage.setItem(NS(user.id),JSON.stringify(
 const getTargets=()=>T;
 const petaT=v=>({id:v.id,nama:v.nama,jumlah:+v.jumlah,cur:v.cur});
 async function loadTargets(){
- const uid=user?.id;if(!uid)return false;
+ const uid=user?.id,epoch=loadEpoch;if(!uid)return false;
  let r=await db.from('targets').select('*').eq('user_id',uid).order('created_at');
- if(user?.id!==uid)return false;
+ if(user?.id!==uid||loadEpoch!==epoch)return false;
  if(r.error){tDb=false;return false;}
  tDb=true;T=(r.data||[]).map(petaT);
  return true;
@@ -781,11 +857,16 @@ $('kursBox').innerHTML=($('type').value=='tukar'&&a>0&&b>0)?
 ' '+$('to_currency').value+'</small>':'';
 }
 function renderFotoPrev(){
-let box=$('fotoPrev');if(!box)return;
-let src=pendingFoto;
-if(src===null&&editId&&RECEIPTS[String(editId)])src=RECEIPTS[String(editId)];
-if(!validReceipt(src)){box.innerHTML='';return;}
-box.innerHTML='<div class="receipt-prev"><img src="'+esc(src)+'" data-mf-click="a68" alt="receipt"><button type="button" class="danger mini-act" data-mf-click="a69">'+esc(t('fotoHapus'))+'</button></div>';
+ let box=$('fotoPrev');if(!box)return;
+ const src=pendingFoto,id=String(editId||'');
+ const remove='<button type="button" class="danger mini-act" data-mf-click="a69">'+esc(t('fotoHapus'))+'</button>';
+ if(validReceipt(src)){
+  box.innerHTML='<div class="receipt-prev"><img decoding="async" src="'+esc(src)+'" data-mf-click="a68" alt="receipt">'+remove+'</div>';return;
+ }
+ if(src===null&&editId&&Object.hasOwn(RECEIPTS,id)){
+  box.innerHTML='<div class="row"><button type="button" class="secondary" data-mf-click="a92" data-id="'+esc(id)+'">📷 '+esc(t('photoOpen'))+'</button>'+remove+'</div>';return;
+ }
+ box.innerHTML='';
 }
 function lihatFoto(src){
 if(!validReceipt(src))return;
@@ -793,7 +874,7 @@ $('fotoBig').src=src;
 buka('sheetFoto');
 }
 function hapusFotoForm(){
-pendingFoto='';
+photoSeq++;photoBusy=false;photoInputSeq++;photoInputBusy=false;pendingFoto='';if(!saving)$('btnSimpan').disabled=false;
 $('fotoIn').value='';
 renderFotoPrev();
 }
@@ -817,19 +898,23 @@ rd.readAsDataURL(file);
 });
 }
 async function pilihFoto(inp){
-let file=inp.files&&inp.files[0];if(!file)return;
-if(file.size>15*1024*1024||!/^image\/(jpeg|png|webp|gif|bmp|heic|heif)$/i.test(file.type)){toast(t('impGagal'),true);inp.value='';return;}
-const uid=user?.id,formId=editId;
-try{
-const compressed=await compressImage(file);
-if(!user||user.id!==uid||editId!==formId||$('sheetTx').hidden)return;
-if(!validReceipt(compressed))throw new Error('invalid receipt');
-pendingFoto=compressed;
-renderFotoPrev();
-}catch(e){toast(t('impGagal'),true);}
+ let file=inp.files&&inp.files[0];if(!file)return;
+ const seq=++photoInputSeq,uid=user?.id,formId=editId;
+ photoInputBusy=false;if(!saving)$('btnSimpan').disabled=false;
+ if(file.size>15*1024*1024||!/^image\/(jpeg|png|webp|gif|bmp|heic|heif)$/i.test(file.type)){toast(t('impGagal'),true);inp.value='';return;}
+ photoInputBusy=true;$('btnSimpan').disabled=true;
+ const active=()=>seq===photoInputSeq&&user?.id===uid&&editId===formId&&!$('sheetTx').hidden;
+ try{
+  const compressed=await compressImage(file);
+  if(!active())return;
+  if(!validReceipt(compressed))throw Error('invalid receipt');
+  photoSeq++;photoBusy=false;pendingFoto=compressed;
+  renderFotoPrev();
+ }catch(e){if(active()){toast(t('impGagal'),true);inp.value='';}}
+ finally{if(seq===photoInputSeq){photoInputBusy=false;if(!saving)$('btnSimpan').disabled=false;}}
 }
 function resetForm(){
-newTxId=null;editId=null;editRev=null;keepOpt=null;pendingFoto=null;
+photoSeq++;photoBusy=false;photoInputSeq++;photoInputBusy=false;if(!saving)$('btnSimpan').disabled=false;newTxId=null;editId=null;editRev=null;keepOpt=null;pendingFoto=null;
 $('type').value='pengeluaran';
 $('nama').value='';$('amount').value='';$('to_amount').value='';
 $('catatan').value='';$('fotoIn').value='';
@@ -880,17 +965,15 @@ async function load(full=false){
  loading=true;dataReady=false;setSync('syncLoading');
  try{
   if(full){
-   if(!await loadTargets()||!active())throw Error('targets');
-   if(!await loadBudgets()||!active())throw Error('budgets');
-   if(!await loadRecurring()||!active())throw Error('recurring');
+   const results=await Promise.allSettled([loadTargets(),loadBudgets(),loadRecurring()]);
+   if(!active()||results.some(r=>r.status!=='fulfilled'||!r.value))throw Error('core tables');
    recurringWarning=!await prosesBerulang();if(!active())return false;
   }
-  const startRev=await db.from('myfulus_extra_state').select('revision').eq('user_id',uid).maybeSingle();
+  const startRev=await db.from('myfulus_extra_state').select('revision,payload').eq('user_id',uid).maybeSingle();
   if(!active()||startRev.error)throw Error('cloud metadata revision');
-  const initialRevision=startRev.data?Number(startRev.data.revision):null;
   let all=[],from=0;
   for(;;){
-   const r=await db.from('expenses').select('*').eq('user_id',uid)
+   const r=await db.from('expenses').select('id,user_id,title,category,amount,currency,type,to_amount,to_currency,created_at,note').eq('user_id',uid)
     .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+999);
    if(!active())return false;
    if(r.error)throw Error('expenses');
@@ -898,11 +981,9 @@ async function load(full=false){
    if(!r.data||r.data.length<1000)break;
    from+=1000;
   }
-  // Query schema directly, even if the account has no transactions yet.
-  const col=await db.from('expenses').select('note').eq('user_id',uid).limit(1);
-  if(!active())return false;
-  if(col.error)throw Error('note column');hasNoteCol=true;
-  if(!await fetchCloudExtras(all,active,initialRevision)||!active())throw Error('cloud metadata');
+  // The explicit selection above also validates the note column for an empty account.
+  hasNoteCol=true;
+  if(!await fetchCloudExtras(all,active,startRev.data)||!active())throw Error('cloud metadata');
   D=all;dataReady=true;render();setSync('syncReady');return true;
  }catch(e){
   if(active()){dataReady=false;const msg=syncState==='cloudConflict'?'cloudConflict':'syncError';setSync(msg);toast(t(msg),true);}
@@ -911,7 +992,7 @@ async function load(full=false){
 }
 async function refreshCloud(){if(!user||loading||saving)return;await load(true);}
 function refreshWhenIdle(){
- if(!user||recoveryUid||loading||saving||document.visibilityState==='hidden'||document.querySelector('.sheet:not([hidden]),.lightbox:not([hidden])'))return;
+ if(!user||recoveryUid||loading||saving||photoBusy||document.visibilityState==='hidden'||document.querySelector('.sheet:not([hidden]),.lightbox:not([hidden])'))return;
  refreshCloud();
 }
 document.addEventListener('visibilitychange',refreshWhenIdle);
@@ -1085,17 +1166,6 @@ return '<div class="line" style="margin-top:6px"><span>'+curTag(c)+' <small>'+es
 }).join('')+'</div>';
 }else $('insightBox').innerHTML='';
 // filter & sortir transaksi
-let q=$('cari').value.toLowerCase();
-let fj=$('fJenis').value,fk=$('fKat').value,fc=$('fCur').value,fu=$('fUrut').value||'baru';
-let tampil=bulanData.filter(x=>{
-if(q&&!((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note??NOTES[String(x.id)]??'')).toLowerCase().includes(q))return false;
-if(fj&&(x.type||'pengeluaran')!==fj)return false;
-if(fk&&cap(x.category)!==cap(fk))return false;
-if(fc&&x.currency!==fc)return false;
-return true;
-}).slice();
-if(fu==='lama')tampil.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-else if(fu==='besar'||fu==='kecil')tampil.sort((a,b)=>a.currency.localeCompare(b.currency)||(fu==='besar'?+b.amount-+a.amount:+a.amount-+b.amount));
 let k={};
 bulanData.forEach(x=>{
 if((x.type||'pengeluaran')=='pengeluaran'){
@@ -1129,7 +1199,30 @@ return esc(katTeks(namaKat))+' '+cur+': <span class="amt neg">'+fmtAmt(b)+'</spa
 renderGrafik();
 renderPresetChips();
 $('btnAddTx1').hidden=!D.length;
-renderDaftar(tampil);
+renderDaftar(filterTransactions(bulanData));
+}
+function filterTransactions(bulanData){
+let q=$('cari').value.toLowerCase();
+let fj=$('fJenis').value,fk=$('fKat').value,fc=$('fCur').value,fu=$('fUrut').value||'baru';
+let tampil=bulanData.filter(x=>{
+if(q&&!((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note??NOTES[String(x.id)]??'')).toLowerCase().includes(q))return false;
+if(fj&&(x.type||'pengeluaran')!==fj)return false;
+if(fk&&cap(x.category)!==cap(fk))return false;
+if(fc&&x.currency!==fc)return false;
+return true;
+}).slice();
+if(fu==='lama')tampil.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+else if(fu==='besar'||fu==='kecil')tampil.sort((a,b)=>a.currency.localeCompare(b.currency)||(fu==='besar'?+b.amount-+a.amount:+a.amount-+b.amount));
+return tampil;
+}
+function renderListOnly(){
+ const month=$('fbln').value;
+ renderDaftar(filterTransactions(month?D.filter(x=>tglLokal(x.created_at).startsWith(month)):D));
+}
+function scheduleSearch(){
+ clearTimeout(searchTimer);
+ const uid=user?.id;
+ searchTimer=setTimeout(()=>{searchTimer=null;if(uid&&user?.id===uid)renderListOnly();},180);
 }
 function itemHtml(x){
 let tp=x.type||'pengeluaran';
@@ -1151,7 +1244,9 @@ return '<div class="item"><div><b>'+(tp=='pengeluaran'?'<i class="dot" style="ba
 '<button class="danger" data-mf-click="a77" data-id="'+esc(x.id)+'">'+t('hapus')+'</button></div></div></div>';
 }
 function renderDaftar(tampil){
-if(!D.length){
+ const filterKey=JSON.stringify(['fbln','cari','fJenis','fKat','fCur','fUrut'].map(id=>$(id).value));
+ if(filterKey!==listFilterKey){listFilterKey=filterKey;listLimits={};}
+ if(!D.length){
 $('list').innerHTML='<div class="card empty"><p>'+t('kosongTx')+'</p><button data-mf-click="a10">'+t('tambahTxPertama')+'</button></div>';
 return;
 }
@@ -1167,12 +1262,18 @@ let tot={};
 arr.forEach(x=>{tot[x.currency]=(tot[x.currency]||0)+ +x.amount;});
 let ring=(cls=='lain'||cls=='piu')?'':Object.entries(tot).map(([c,v])=>c+' '+fmtAmt(v)).join(' • ');
 return '<div class="sec s-'+cls+'"><div class="sech"><b>'+judul+' ('+arr.length+')</b>'+(ring?'<span>'+esc(ring)+'</span>':'')+'</div>'+
-(arr.length?arr.map(itemHtml).join(''):'<small>'+t('belumData')+'</small>')+'</div>';
+(arr.length?arr.slice(0,listLimits[cls]||LIST_STEP).map(itemHtml).join(''):'<small>'+t('belumData')+'</small>')+
+(arr.length>(listLimits[cls]||LIST_STEP)?'<button type="button" class="secondary more-rows" data-mf-click="a93" data-group="'+cls+'">'+esc(t('moreRows'))+' ('+Math.min(LIST_STEP,arr.length-(listLimits[cls]||LIST_STEP))+')</button>':'')+'</div>';
 };
 $('list').innerHTML=sec('in',t('pemasukan'),g.in)+sec('out',t('pengeluaran'),g.out)+sec('piu',t('secPiu'),g.piu)+sec('lain',t('secLain'),g.lain);
 }
+function showMore(group){
+ if(!['in','out','piu','lain'].includes(group))return;
+ listLimits[group]=(listLimits[group]||LIST_STEP)+LIST_STEP;
+ renderListOnly();
+}
 async function save(){
-if(saving||!canWrite())return;
+if(saving||photoInputBusy||!canWrite())return;
 if(editId&&editRev!==cloudRev){E('amount',t('cloudStaleEdit'));return;}
 let tp=$('type').value,ok=true;
 let amt=Number($('amount').value),judulIn=$('nama').value.trim(),tgl=$('tgl').value;
@@ -1359,9 +1460,9 @@ bk.map((b,i)=>'<div style="flex:1;min-width:0;display:flex;gap:1px;align-items:f
 }
 // ---------- transaksi berulang (disimpan di database, dibuat otomatis saat aplikasi dibuka) ----------
 async function loadRecurring(){
- const uid=user?.id;if(!uid)return false;
+ const uid=user?.id,epoch=loadEpoch;if(!uid)return false;
  let r=await db.from('recurring').select('*').eq('user_id',uid).order('next_date');
- if(user?.id!==uid)return false;
+ if(user?.id!==uid||loadEpoch!==epoch)return false;
  if(r.error){rDb=false;return false;}
  rDb=true;R=r.data||[];return true;
 }
@@ -1603,14 +1704,24 @@ function bukaBackup(){
 importBuf=null;$('impFile').value='';$('impPreview').innerHTML='';$('btnDoImp').hidden=true;
 buka('sheetBackup');
 }
-function exportJSON(){
-if(!dataReady||loading||saving){toast(t('backupIncomplete'),true);return;}
-let payload={
-app:'MyFulus',version:3,owner_id:user.id,exported_at:new Date().toISOString(),
-expenses:D,targets:T,budgets:B,recurring:R,legacy_local:{targets:lokalTargets(),budgets:lsGet('budgets',{})},
-cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,receipts:RECEIPTS,presets:PRESETS,rates:RATES
-};
-downloadJsonPayload(payload,'myfulus-backup-'+hariIni()+'.json');
+async function exportJSON(){
+ if(!user||!dataReady||loading||saving){toast(t('backupIncomplete'),true);return;}
+ const uid=user.id;
+ saving=true;
+ $('btnExpJson').disabled=true;$('btnExpJson').textContent=t('backupPreparing');
+ try{
+  if(!await load(true)||user?.id!==uid)throw Error('backup sync');
+  const epoch=loadEpoch,rev=cloudRev;
+  const payload={
+   app:'MyFulus',version:3,owner_id:uid,exported_at:new Date().toISOString(),
+   expenses:D,targets:T,budgets:B,recurring:R,legacy_local:{targets:lokalTargets(),budgets:lsGet('budgets',{})},
+   cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,presets:PRESETS,rates:RATES
+  };
+  payload.receipts=await fetchBackupReceipts(uid,epoch,rev,Object.keys(RECEIPTS));
+  if(user?.id!==uid||loadEpoch!==epoch||cloudRev!==rev||!dataReady)return;
+  downloadJsonPayload(payload,'myfulus-backup-'+hariIni()+'.json');
+ }catch(e){if(user?.id===uid)toast(t('backupPhotoError'),true);}
+ finally{if(user?.id===uid){saving=false;$('btnExpJson').disabled=false;$('btnExpJson').textContent=t('expJson');setSync(syncState);}}
 }
 function downloadJsonPayload(payload,filename){
 let a=document.createElement('a');
@@ -1816,9 +1927,9 @@ async function saveImportedExtras(buffer,plan){
 const keyBud=(k,c)=>cap(k)+' '+c;
 function simpanLokalBud(){localStorage.setItem('myfulus_budgets:'+user.id,JSON.stringify(B));}
 async function loadBudgets(){
- const uid=user?.id;if(!uid)return false;
+ const uid=user?.id,epoch=loadEpoch;if(!uid)return false;
  let r=await db.from('budgets').select('*').eq('user_id',uid);
- if(user?.id!==uid)return false;
+ if(user?.id!==uid||loadEpoch!==epoch)return false;
  if(r.error){bDb=false;return false;}
  bDb=true;bRows=r.data||[];B={};
  bRows.forEach(v=>{B[v.kategori+' '+v.cur]=+v.jumlah;});
@@ -1973,7 +2084,7 @@ const MF_ACTIONS = Object.freeze({
   a72: function(event){hapusTarget(+this.dataset.index);},
   a73: function(event){bayarCepat(this.dataset.nm,this.dataset.cur,+this.dataset.val);},
   a74: function(event){terimaCepat(this.dataset.nm,this.dataset.cur,+this.dataset.val);},
-  a75: function(event){lihatFoto(RECEIPTS[this.dataset.id]);},
+  a75: function(event){openReceipt(this.dataset.id);},
   a76: function(event){editData(this.dataset.id);},
   a77: function(event){hapus(this.dataset.id);},
   a78: function(event){grafMode=this.dataset.mode;render();},
@@ -1988,7 +2099,11 @@ const MF_ACTIONS = Object.freeze({
   a87: function(event){hapusBudget(this.dataset.k);},
   a88: function(event){refreshCloud();},
   a89: function(event){mergeLegacyDevice();},
-  a90: function(event){downloadLegacy();}
+  a90: function(event){downloadLegacy();},
+  a91: function(event){scheduleSearch();},
+  a92: function(event){openReceipt(this.dataset.id,true);},
+  a93: function(event){showMore(this.dataset.group);},
+  a94: function(event){renderListOnly();}
 });
 for (const eventName of ['click','input','change']) {
   document.addEventListener(eventName,event=>{
@@ -1996,7 +2111,7 @@ for (const eventName of ['click','input','change']) {
       ? event.target.closest('[data-mf-'+eventName+']') : null;
     if(!el || el.disabled) return;
     const name=el.getAttribute('data-mf-'+eventName);
-    const guarded=['a9','a10','a12','a13','a14','a25','a26','a29','a32','a36','a37','a38','a39','a40','a46','a48','a50','a52','a56','a60','a62','a63','a64','a70','a71','a72','a73','a74','a76','a77','a80','a81','a82','a83','a84','a85','a86','a87','a11','a89','a90'];
+    const guarded=['a9','a10','a12','a13','a14','a25','a26','a29','a32','a36','a37','a38','a39','a40','a46','a48','a50','a52','a56','a60','a62','a63','a64','a70','a71','a72','a73','a74','a76','a77','a80','a81','a82','a83','a84','a85','a86','a87','a11','a75','a89','a90','a92'];
     if(guarded.includes(name)&&(saving||!canWrite()))return;
     if(saving&&['a6','a18','a27','a30','a33','a41','a43','a47','a51','a53','a57','a61'].includes(name))return;
     const action=MF_ACTIONS[name];

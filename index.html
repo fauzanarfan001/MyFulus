@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous" defer></script>
 <style>
 :root{--bg:#1c2330;--card:#252e3f;--item:#212a39;--input:#2d3749;--text:#e9eef5;--border:#3b4659;--muted:#98a5b8;--btn:#f0a93b;--btnt:#261a05;--abu:#374151;--acc2:#f0a93b;--in:#6fd1a0;--out:#ff8a80;--track:#3b4659;--danger:#ff8a80;--serif:"Palatino Linotype","Book Antiqua",Palatino,"Noto Serif","Noto Naskh Arabic",Georgia,serif}
 *{box-sizing:border-box}
@@ -111,6 +111,7 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 .subsep{border-top:1px solid var(--border);margin:12px 0 6px;padding-top:10px}
 .s-piu .sech{border-bottom-color:var(--acc2)}.s-piu .sech b{color:var(--acc2)}
 .tag-up{color:var(--out)}.tag-dn{color:var(--in)}
+.more-rows{margin-top:10px;width:100%}
 </style>
 </head>
 <body>
@@ -140,7 +141,7 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 <div id="filterBox">
 <label id="lblBulan">Filter bulan</label>
 <div class="row"><input id="fbln" type="month" data-mf-change="a7"><button class="quiet" id="btnSemua" style="margin:5px 0" data-mf-click="a8">semua bulan</button></div>
-<input id="cari" placeholder="Cari nama atau kategori" data-mf-input="a7">
+<input id="cari" placeholder="Cari nama atau kategori" data-mf-input="a91">
 </div>
 
 <section id="p-ringkas">
@@ -169,10 +170,10 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 </div>
 <div id="presetBox" class="chips"></div>
 <div id="txFilters" class="filters">
-<select id="fJenis" data-mf-change="a7"></select>
-<select id="fKat" data-mf-change="a7"></select>
-<select id="fCur" data-mf-change="a7"></select>
-<select id="fUrut" data-mf-change="a7"></select>
+<select id="fJenis" data-mf-change="a94"></select>
+<select id="fKat" data-mf-change="a94"></select>
+<select id="fCur" data-mf-change="a94"></select>
+<select id="fUrut" data-mf-change="a94"></select>
 </div>
 <div id="list"></div>
 </section>
@@ -516,6 +517,6 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 <button class="secondary" id="btnCloseFoto">Tutup</button>
 </div>
 <div id="toast" class="toast" hidden></div>
-<script src="app.js"></script>
+<script src="app.js?v=86" defer></script>
 </body>
 </html>
