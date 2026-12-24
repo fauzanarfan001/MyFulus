@@ -136,6 +136,7 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 <button class="quiet" data-mf-click="a6" id="btnLogout">Logout</button>
 </div>
 
+<div class="card" style="padding:10px;margin-bottom:8px"><small id="syncStatus" role="status">Memuat data dari cloud…</small><button class="quiet" id="btnSync" data-mf-click="a88" style="margin:4px 0">Sinkronkan ulang</button><small id="localHint"></small></div>
 <div id="filterBox">
 <label id="lblBulan">Filter bulan</label>
 <div class="row"><input id="fbln" type="month" data-mf-change="a7"><button class="quiet" id="btnSemua" style="margin:5px 0" data-mf-click="a8">semua bulan</button></div>
@@ -277,6 +278,7 @@ label{display:block;font-size:13px;margin:8px 0 0;font-weight:600}
 <input id="fotoIn" type="file" accept="image/*" capture="environment" data-mf-change="a24">
 <div id="fotoPrev"></div>
 <button data-mf-click="a25" id="btnSimpan">Simpan</button>
+<button class="quiet" id="btnTxSync" data-mf-click="a88" hidden>Sinkronkan ulang</button>
 <button class="secondary" data-mf-click="a26" id="btnSavePreset">Jadikan Preset Cepat</button>
 <button class="secondary" data-mf-click="a18" id="btnBatal">Batal</button>
 </div>

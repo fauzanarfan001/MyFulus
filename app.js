@@ -91,6 +91,13 @@ cfJudul:'تأكيد',cfYa:'نعم',tersimpan:'تم الحفظ',dihapus:'تم ا�
 secPiu:'مستحقات'
 });
 Object.entries({"id": {"ePass": "Password wajib diisi", "newPassMin": "Password baru minimal 12 karakter", "authFail": "Permintaan autentikasi gagal. Periksa koneksi lalu coba lagi.", "authRate": "Terlalu banyak permintaan. Coba kembali nanti.", "resetNeutral": "Jika alamat terdaftar, instruksi pemulihan akan dikirim melalui email.", "signupNeutral": "Ikuti instruksi yang dikirim melalui email jika diperlukan, atau coba login.", "pwAgain": "Ulangi password baru", "pwMismatch": "Password baru tidak sama", "pwExpired": "Sesi pemulihan berakhir. Minta link reset yang baru.", "pwOk": "Password berhasil diperbarui. Silakan login kembali.", "importInvalid": "File atau data tidak sesuai format MyFulus. Tidak ada data yang diubah.", "importPartial": "Import belum selesai. Transaksi yang berhasil: "}, "en": {"ePass": "Enter your password", "newPassMin": "New passwords must have at least 12 characters", "authFail": "Authentication request failed. Check your connection and try again.", "authRate": "Too many requests. Try again later.", "resetNeutral": "If the address is registered, recovery instructions will be sent by email.", "signupNeutral": "Follow the email instructions if required, or try signing in.", "pwAgain": "Confirm new password", "pwMismatch": "Passwords do not match", "pwExpired": "Recovery session expired. Request a new reset link.", "pwOk": "Password updated. Please sign in again.", "importInvalid": "Invalid MyFulus file or data. No data was changed.", "importPartial": "Import incomplete. Transactions saved: "}, "ms": {"ePass": "Kata laluan wajib diisi", "newPassMin": "Kata laluan baharu minimum 12 aksara", "authFail": "Permintaan pengesahan gagal. Semak sambungan dan cuba lagi.", "authRate": "Terlalu banyak permintaan. Cuba lagi kemudian.", "resetNeutral": "Jika alamat berdaftar, arahan pemulihan akan dihantar melalui e-mel.", "signupNeutral": "Ikut arahan e-mel jika perlu atau cuba log masuk.", "pwAgain": "Ulang kata laluan baharu", "pwMismatch": "Kata laluan tidak sama", "pwExpired": "Sesi pemulihan tamat. Minta pautan tetapan semula baharu.", "pwOk": "Kata laluan dikemas kini. Sila log masuk semula.", "importInvalid": "Fail atau data MyFulus tidak sah. Tiada data diubah.", "importPartial": "Import tidak lengkap. Transaksi disimpan: "}, "ar": {"ePass": "أدخل كلمة المرور", "newPassMin": "كلمة المرور الجديدة 12 حرفًا على الأقل", "authFail": "فشل طلب المصادقة. تحقق من الاتصال ثم حاول مجددًا.", "authRate": "طلبات كثيرة. حاول لاحقًا.", "resetNeutral": "إذا كان البريد مسجلاً، ستصلك تعليمات الاسترداد.", "signupNeutral": "اتبع تعليمات البريد إن لزم أو حاول تسجيل الدخول.", "pwAgain": "تأكيد كلمة المرور الجديدة", "pwMismatch": "كلمتا المرور غير متطابقتين", "pwExpired": "انتهت جلسة الاسترداد. اطلب رابطًا جديدًا.", "pwOk": "تم تحديث كلمة المرور. سجل الدخول مجددًا.", "importInvalid": "ملف أو بيانات غير صالحة. لم تتغير البيانات.", "importPartial": "الاستيراد غير مكتمل. المعاملات المحفوظة: "}}).forEach(([k,v])=>Object.assign(L[k],v));
+const RELIABILITY_TEXT={
+ id:{syncLoading:'Memuat data dari cloud…',syncError:'Sinkronisasi gagal. Data terakhir mungkin belum lengkap. Muat ulang sebelum mengubah data.',syncReady:'Data cloud berhasil dimuat',syncRetry:'Sinkronkan ulang',syncWait:'Tunggu sinkronisasi selesai dahulu.',recurringError:'Transaksi berulang belum diproses. Periksa migrasi SQL dan sinkronkan ulang.',localOnly:'Dompet, transfer, preset, kurs dan foto tersimpan di perangkat ini; buat backup JSON.',walletUsed:'Dompet masih digunakan oleh transaksi, transfer atau preset.',storageError:'Penyimpanan perangkat gagal. Backup data dan periksa ruang penyimpanan.',saveConflict:'Transaksi tidak ditemukan atau berbeda. Sinkronkan ulang sebelum mencoba lagi.',importScope:'Impor menggabungkan transaksi dan data lokal (bukan menimpa). Target dan anggaran yang belum ada ikut dipulihkan. Jadwal berulang tidak dipulihkan otomatis.',importDone:'Transaksi dan metadata berhasil diproses.',importPartial2:'Impor belum lengkap. Sinkronkan ulang lalu ulangi file yang sama.',retrySame:'Jika penyimpanan belum pasti, ulangi formulir yang sama setelah sinkronisasi.',noMixedSort:'Urutan nominal dibandingkan dalam mata uang yang sama.',backupIncomplete:'Backup belum dibuat karena data cloud belum lengkap.'},
+ en:{syncLoading:'Loading cloud data…',syncError:'Sync failed. Last loaded data may be incomplete. Refresh before editing.',syncReady:'Cloud data loaded',syncRetry:'Sync again',syncWait:'Wait until sync finishes.',recurringError:'Recurring transactions were not processed. Check SQL migration and sync again.',localOnly:'Wallets, transfers, presets, rates and photos are device-local; export a JSON backup.',walletUsed:'Wallet is used by a transaction, transfer or preset.',storageError:'Device storage failed. Back up data and check available space.',saveConflict:'Transaction missing or changed. Sync again before retrying.',importScope:'Import merges transactions and local metadata. Missing targets and budgets are restored. Recurring schedules are not restored automatically.',importDone:'Transactions and metadata processed.',importPartial2:'Import incomplete. Sync and retry the same file.',retrySame:'If save is uncertain, sync and retry the same form.',noMixedSort:'Amounts are sorted within each currency.',backupIncomplete:'Backup not created because cloud data is incomplete.'},
+ ms:{syncLoading:'Memuatkan data awan…',syncError:'Penyegerakan gagal. Data terakhir mungkin tidak lengkap. Segerakkan sebelum mengubah data.',syncReady:'Data awan dimuatkan',syncRetry:'Segerakkan semula',syncWait:'Tunggu penyegerakan selesai.',recurringError:'Transaksi berulang belum diproses. Semak migrasi SQL dan segerakkan semula.',localOnly:'Dompet, pindahan, preset, kadar dan foto disimpan pada peranti ini; eksport sandaran JSON.',walletUsed:'Dompet masih digunakan oleh transaksi, pindahan atau preset.',storageError:'Storan peranti gagal. Buat sandaran dan semak ruang.',saveConflict:'Transaksi tiada atau berubah. Segerakkan semula.',importScope:'Import menggabungkan transaksi dan data tempatan. Sasaran dan bajet yang tiada dipulihkan. Jadual berulang tidak dipulihkan automatik.',importDone:'Transaksi dan metadata diproses.',importPartial2:'Import belum lengkap. Segerakkan dan ulang fail yang sama.',retrySame:'Jika simpanan belum pasti, segerakkan dan ulang borang yang sama.',noMixedSort:'Amaun disusun dalam mata wang yang sama.',backupIncomplete:'Sandaran tidak dibuat kerana data awan tidak lengkap.'},
+ ar:{syncLoading:'جار تحميل بيانات السحابة…',syncError:'فشلت المزامنة. قد تكون البيانات غير مكتملة. أعد المزامنة قبل التعديل.',syncReady:'تم تحميل بيانات السحابة',syncRetry:'إعادة المزامنة',syncWait:'انتظر اكتمال المزامنة.',recurringError:'لم تعالج المعاملات المتكررة. تحقق من ترحيل SQL وأعد المزامنة.',localOnly:'المحافظ والتحويلات والاختصارات والأسعار والصور محفوظة على هذا الجهاز؛ صدّر نسخة JSON.',walletUsed:'المحفظة مستخدمة في معاملة أو تحويل أو اختصار.',storageError:'فشل تخزين الجهاز. احفظ نسخة احتياطية وتحقق من المساحة.',saveConflict:'المعاملة غير موجودة أو تغيرت. أعد المزامنة.',importScope:'يدمج الاستيراد المعاملات والبيانات المحلية. تستعاد الأهداف والميزانيات المفقودة. لا تستعاد الجداول المتكررة تلقائيا.',importDone:'تمت معالجة المعاملات والبيانات.',importPartial2:'الاستيراد غير مكتمل. أعد المزامنة ونفس الملف.',retrySame:'إذا لم يتأكد الحفظ، أعد المزامنة والنموذج نفسه.',noMixedSort:'ترتب المبالغ ضمن العملة نفسها.',backupIncomplete:'لم تنشأ النسخة لأن بيانات السحابة غير مكتملة.'}
+};
+for(const k of Object.keys(RELIABILITY_TEXT))Object.assign(L[k],RELIABILITY_TEXT[k]);
 let lang=localStorage.getItem('bahasa');
 if(!Object.hasOwn(L,lang))lang='id';
 const t=k=>(Object.hasOwn(L[lang],k)?L[lang][k]:Object.hasOwn(L.id,k)?L.id[k]:String(k));
@@ -105,6 +112,7 @@ const db=supabase.createClient(
 'https://wqfogkgkrqtnummzoveb.supabase.co',
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
 let D=[],editId=null,user=null,saving=false;
+let dataReady=false,loading=false,loadEpoch=0,syncState='syncLoading',newTxId=null,recurringWarning=false;
 const $=id=>document.getElementById(id);
 const cap=s=>String(s||'Lainnya').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const katTeks=v=>Object.hasOwn(L[lang].kat,cap(v))?L[lang].kat[cap(v)]:cap(v);
@@ -157,7 +165,15 @@ let CATS=[],WALLETS=[],TXW={},WTR=[],NOTES={},RECEIPTS={},PRESETS=[],RATES={base
 let hasNoteCol=false,pendingFoto=null,importBuf=null,cfResolve=null,toastTm=null;
 const lsKey=p=>user?'myfulus_'+p+':'+user.id:'';
 const lsGet=(p,def)=>{if(!user)return def;try{let v=JSON.parse(localStorage.getItem(lsKey(p)));return v==null?def:v;}catch(e){return def;}};
-const lsSet=(p,v)=>{if(!user)return true;try{localStorage.setItem(lsKey(p),JSON.stringify(v));return true;}catch(e){return false;}};
+const lsSet=(p,v)=>{if(!user)return false;try{localStorage.setItem(lsKey(p),JSON.stringify(v));return true;}catch(e){toast(t('storageError'),true);return false;}};
+function setSync(state){
+ if($('btnTxSync')){$('btnTxSync').hidden=state!=='syncError';$('btnTxSync').textContent=t('syncRetry');}
+ syncState=state;$('syncStatus').textContent=t(state)+(recurringWarning?' · '+t('recurringError'):'');
+ $('syncStatus').className=state==='syncError'||recurringWarning?'err':'';
+ $('btnSync').textContent=t('syncRetry');$('btnSync').disabled=loading;
+ $('localHint').textContent=t('localOnly');
+}
+function canWrite(){if(!user||!dataReady||loading){toast(t('syncWait'),true);return false;}return true;}
 
 const plainObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
 const validText=(v,max=10000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
@@ -210,7 +226,8 @@ function normalizeExpense(x){
 
 function loadExtras(){
  const x=cleanExtras(Object.fromEntries(['cats','wallets','txw','wtr','notes','receipts','presets','rates'].map(k=>[k,lsGet(k,undefined)])));
- CATS=x.cats;WALLETS=x.wallets.length?x.wallets:[t('dompetTunai')];TXW=x.txw;WTR=x.wtr;NOTES=x.notes;RECEIPTS=x.receipts;PRESETS=x.presets;RATES=x.rates;
+ CATS=x.cats;WALLETS=x.wallets.length?x.wallets:[t('dompetTunai')];TXW=x.txw;WTR=x.wtr;WALLETS=[...new Set([...WALLETS,...Object.values(TXW),...WTR.flatMap(v=>[v.dari,v.ke])])];NOTES=x.notes;RECEIPTS=x.receipts;PRESETS=x.presets;RATES=x.rates;
+ if(!x.wallets.length)lsSet('wallets',WALLETS);
  syncKatDropdowns();syncDompetDropdowns();renderPresetChips();
 }
 const allKats=()=>[...new Set([...BASE_KATS,...CATS])];
@@ -226,6 +243,7 @@ let el=$('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.hid
 clearTimeout(toastTm);toastTm=setTimeout(()=>{el.hidden=true;},err?4200:2400);
 }
 function tanya(msg){
+if(cfResolve)return Promise.resolve(false);
 return new Promise(res=>{
 cfResolve=res;
 $('cfMsg').textContent=msg;
@@ -300,7 +318,7 @@ $('bahasa').value=lang;
 document.querySelectorAll('.judul').forEach(e=>e.textContent=t('judul'));
 document.title=t('judul');
 $('btnDaftar').textContent=t('daftar');
-$('btnLogout').textContent=t('keluarAkun');
+$('btnLogout').textContent=t('keluarAkun');setSync(syncState);
 $('nt-ringkas').textContent=t('tRingkas');
 $('nt-trans').textContent=t('tTrans');
 $('nt-target').textContent=t('tTarget');
@@ -376,7 +394,7 @@ $('p-'+k).hidden=k!=n;
 $('n-'+k).classList.toggle('on',k==n);
 });
 $('filterBox').hidden=n=='target';
-$('fab').onclick=()=>n=='target'?bukaTarget():bukaTx();
+$('fab').onclick=()=>{if(canWrite()&&!saving)(n=='target'?bukaTarget():bukaTx());};
 window.scrollTo(0,0);
 }
 function buka(id){$(id).hidden=false;}
@@ -389,7 +407,7 @@ if(id==='sheetPw'){$('pw1').value='';$('pw2').value='';if(recoveryUid){recoveryU
 document.addEventListener('click',e=>{
 if(e.target&&e.target.classList&&e.target.classList.contains('sheet')&&!e.target.hidden){
 if(e.target.id==='sheetConfirm')jawabConfirm(false);
-else tutup(e.target.id);
+else if(!saving)tutup(e.target.id);
 }
 });
 document.addEventListener('keydown',e=>{
@@ -398,7 +416,7 @@ let open=[...document.querySelectorAll('.sheet:not([hidden]),.lightbox:not([hidd
 if(!open.length)return;
 let top=open[open.length-1];
 if(top.id==='sheetConfirm')jawabConfirm(false);
-else tutup(top.id);
+else if(!saving)tutup(top.id);
 });
 function tampilAuth(){
 $('authBox').style.display='block';
@@ -414,6 +432,7 @@ $('btnPriv').hidden=false;$('setTools').hidden=false;
 }
 // bersihkan SEMUA state di memori & layar (dipakai saat logout / ganti akun)
 function resetState(){
+loadEpoch++;dataReady=false;loading=false;recurringWarning=false;newTxId=null;setSync('syncLoading');
 recoveryUid=null;if(cfResolve){const resolve=cfResolve;cfResolve=null;resolve(false);}
 $('fotoBig').removeAttribute('src');
 D=[];T=[];tDb=false;B={};bDb=false;bRows=[];R=[];rDb=false;grafCur=null;keepOpt=null;editId=null;saving=false;
@@ -500,6 +519,7 @@ async function simpanPw(){
  finally{authSet(false);$('btnPw').disabled=false;}
 }
 async function logout(){
+ if(saving){toast(t('syncWait'),true);return;}
  try{
   let r=await db.auth.signOut();
   if(r.error){toast(t('authFail'),true);return;}
@@ -540,25 +560,19 @@ function lokalSimpan(x){if(user)localStorage.setItem(NS(user.id),JSON.stringify(
 const getTargets=()=>T;
 const petaT=v=>({id:v.id,nama:v.nama,jumlah:+v.jumlah,cur:v.cur});
 async function loadTargets(){
-const uid=user?.id;if(!uid)return;
-T=[];tDb=false;
-let r=await db.from('targets').select('*').eq('user_id',uid).order('created_at');
-if(user?.id!==uid)return;
-if(r.error){T=lokalTargets();return;}
-tDb=true;T=r.data.map(petaT);
-let lokal=lokalTargets();
-if(!T.length&&lokal.length){
-let ins=await db.from('targets').insert(lokal.map(v=>({user_id:uid,nama:v.nama,jumlah:v.jumlah,cur:v.cur}))).select();
-if(user?.id!==uid)return;
-if(ins.error){tDb=false;T=lokal;}else T=ins.data.map(petaT);
-}
+ const uid=user?.id;if(!uid)return false;
+ let r=await db.from('targets').select('*').eq('user_id',uid).order('created_at');
+ if(user?.id!==uid)return false;
+ if(r.error){tDb=false;return false;}
+ tDb=true;T=(r.data||[]).map(petaT);
+ return true;
 }
 function bukaTarget(){
 ['tNama','tJumlah'].forEach(id=>{$(id).value='';E(id=='tNama'?'tNama':'tJumlah','');});
 buka('sheetTarget');
 }
 async function setTarget(){
-if(saving)return;
+if(saving||!canWrite()||!tDb)return;
 let nama=$('tNama').value.trim(),jml=Number($('tJumlah').value),ok=true;
 if(!E('tNama',nama?'':t('eTNama')))ok=false;
 if(!E('tJumlah',Number.isFinite(jml)&&jml>0?'':t('eTJml')))ok=false;
@@ -571,7 +585,7 @@ let ada=T.find(v=>v.nama.toLowerCase()==nama.toLowerCase()&&v.cur==cur);
 let r=ada?await db.from('targets').update({jumlah:jml}).eq('id',ada.id).eq('user_id',user.id):
 await db.from('targets').insert({user_id:user.id,nama:nama,jumlah:jml,cur:cur});
 if(r.error){E('tNama',r.error.message);return;}
-await loadTargets();
+if(!await loadTargets()){dataReady=false;setSync('syncError');return;}
 }else{
 let x=T.slice(),i=x.findIndex(v=>v.nama.toLowerCase()==nama.toLowerCase()&&v.cur==cur);
 let baru={nama:nama,jumlah:jml,cur:cur};
@@ -588,7 +602,7 @@ let tg=T[i];if(!tg)return;
 if(tDb){
 let r=await db.from('targets').delete().eq('id',tg.id).eq('user_id',user.id);
 if(r.error){toast(r.error.message,true);return;}
-await loadTargets();
+if(!await loadTargets()){dataReady=false;setSync('syncError');return;}
 }else{T.splice(i,1);lokalSimpan(T);}
 toast(t('dihapus'));render();
 }
@@ -609,8 +623,9 @@ sinkronTarget();
 function sinkronTarget(){
 let tp=$('type').value,pv=$('pilihTarget').value;
 let tg=((tp=='nabung'||tp=='tarik_tabungan')&&pv!==''&&pv!=='keep')?getTargets()[+pv]:null;
-if(tg)$('currency').value=tg.cur;
-$('currency').disabled=!!tg;
+const kept=(tp==='nabung'||tp==='tarik_tabungan')&&pv==='keep'?keepOpt:null;
+if(tg||kept)$('currency').value=(tg||kept).cur;
+$('currency').disabled=!!(tg||kept);
 }
 function kurs(){
 let a=+$('amount').value,b=+$('to_amount').value;
@@ -668,7 +683,7 @@ renderFotoPrev();
 }catch(e){toast(t('impGagal'),true);}
 }
 function resetForm(){
-editId=null;keepOpt=null;pendingFoto=null;
+newTxId=null;editId=null;keepOpt=null;pendingFoto=null;
 $('type').value='pengeluaran';
 $('nama').value='';$('amount').value='';$('to_amount').value='';
 $('catatan').value='';$('fotoIn').value='';
@@ -713,30 +728,39 @@ $('amount').value=sisa;
 fmtPrev($('amount'),'f_amount');
 toggle();buka('sheetTx');
 }
-async function load(full){
-if(!user)return;
-let uid=user.id;
-$('list').innerHTML=t('memuat');
-if(full){
- loadExtras();await loadTargets();if(user?.id!==uid)return;
- await loadBudgets();if(user?.id!==uid)return;
- await loadRecurring();if(user?.id!==uid)return;
- await prosesBerulang();if(user?.id!==uid)return;
+async function load(full=false){
+ const uid=user?.id;if(!uid||loading||recoveryUid)return false;
+ const epoch=++loadEpoch,active=()=>user?.id===uid&&epoch===loadEpoch;
+ loading=true;dataReady=false;setSync('syncLoading');
+ try{
+  if(full){
+   loadExtras();
+   if(!await loadTargets()||!active())throw Error('targets');
+   if(!await loadBudgets()||!active())throw Error('budgets');
+   if(!await loadRecurring()||!active())throw Error('recurring');
+   recurringWarning=!await prosesBerulang();if(!active())return false;
+  }
+  let all=[],from=0;
+  for(;;){
+   const r=await db.from('expenses').select('*').eq('user_id',uid)
+    .order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+999);
+   if(!active())return false;
+   if(r.error)throw Error('expenses');
+   all=all.concat(r.data||[]);
+   if(!r.data||r.data.length<1000)break;
+   from+=1000;
+  }
+  // Query schema directly, even if the account has no transactions yet.
+  const col=await db.from('expenses').select('note').eq('user_id',uid).limit(1);
+  if(!active())return false;
+  hasNoteCol=!col.error;
+  D=all;dataReady=true;render();setSync('syncReady');return true;
+ }catch(e){
+  if(active()){dataReady=false;setSync('syncError');toast(t('syncError'),true);}
+  return false;
+ }finally{if(active()){loading=false;setSync(syncState);}}
 }
-let all=[],from=0,r;
-for(;;){
-r=await db.from('expenses').select('*').eq('user_id',uid)
-.order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+999);
-if(user?.id!==uid)return;
-if(r.error){$('list').textContent=r.error.message;return;}
-all=all.concat(r.data||[]);
-if(!r.data||r.data.length<1000)break;
-from+=1000;
-}
-if(!user||user.id!==uid)return;
-if(all.length&&Object.prototype.hasOwnProperty.call(all[0],'note'))hasNoteCol=true;
-D=all;render();
-}
+async function refreshCloud(){if(!user||loading||saving)return;await load(true);}
 function calcWalletBalances(){
 let defW=WALLETS[0]||t('dompetTunai');
 let wb=Object.create(null);
@@ -801,7 +825,7 @@ return '<div class="line" style="margin-top:6px"><b>'+esc(w)+'</b><span class="a
 if(RATES.base&&semuaCur.length){
 let totEst=0,missing=[];
 semuaCur.forEach(c=>{
-let net=(s[c]||0)+(tab[c]||0);
+let net=(s[c]||0)+(tab[c]||0)+D.filter(x=>x.currency===c).reduce((v,x)=>v+(x.type==='piutang'||x.type==='bayar_hutang'?+x.amount:x.type==='hutang'||x.type==='terima_piutang'?-x.amount:0),0);
 if(c===RATES.base)totEst+=net;
 else if(RATES.map[c]>0)totEst+=net*RATES.map[c];
 else if(Math.abs(net)>0.000001)missing.push(c);
@@ -868,6 +892,7 @@ let tp=x.type||'pengeluaran';
 if(tp=='pemasukan'||tp=='hutang'||tp=='tarik_tabungan'||tp=='terima_piutang')masuk[x.currency]=(masuk[x.currency]||0)+ +x.amount;
 if(tp=='pengeluaran'||tp=='nabung'||tp=='bayar_hutang'||tp=='piutang')keluar[x.currency]=(keluar[x.currency]||0)+ +x.amount;
 });
+bulanData.filter(x=>x.type==='tukar').forEach(x=>{keluar[x.currency]=(keluar[x.currency]||0)+ +x.amount;masuk[x.to_currency]=(masuk[x.to_currency]||0)+ +x.to_amount;});
 let curs=[...new Set([...Object.keys(masuk),...Object.keys(keluar)])];
 $('total').innerHTML='<div class="card"><b>'+t('totalJudul')+' '+(f||t('semuaBulan'))+'</b>'+
 (curs.length?curs.map(c=>{
@@ -908,15 +933,14 @@ return '<div class="line" style="margin-top:6px"><span>'+curTag(c)+' <small>'+es
 let q=$('cari').value.toLowerCase();
 let fj=$('fJenis').value,fk=$('fKat').value,fc=$('fCur').value,fu=$('fUrut').value||'baru';
 let tampil=bulanData.filter(x=>{
-if(q&&!((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note||NOTES[String(x.id)]||'')).toLowerCase().includes(q))return false;
+if(q&&!((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note??NOTES[String(x.id)]??'')).toLowerCase().includes(q))return false;
 if(fj&&(x.type||'pengeluaran')!==fj)return false;
 if(fk&&cap(x.category)!==cap(fk))return false;
 if(fc&&x.currency!==fc)return false;
 return true;
 }).slice();
 if(fu==='lama')tampil.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-else if(fu==='besar')tampil.sort((a,b)=>(+b.amount)-(+a.amount));
-else if(fu==='kecil')tampil.sort((a,b)=>(+a.amount)-(+b.amount));
+else if(fu==='besar'||fu==='kecil')tampil.sort((a,b)=>a.currency.localeCompare(b.currency)||(fu==='besar'?+b.amount-+a.amount:+a.amount-+b.amount));
 let k={};
 bulanData.forEach(x=>{
 if((x.type||'pengeluaran')=='pengeluaran'){
@@ -956,7 +980,7 @@ function itemHtml(x){
 let tp=x.type||'pengeluaran';
 let cls=(tp=='pemasukan'||tp=='hutang'||tp=='tarik_tabungan'||tp=='terima_piutang')?'pos':(tp=='pengeluaran'||tp=='nabung'||tp=='bayar_hutang'||tp=='piutang')?'neg':'';
 let tanda=cls=='pos'?'+':cls=='neg'?'−':'';
-let idStr=String(x.id),note=x.note||NOTES[idStr]||'',w=TXW[idStr]||'';
+let idStr=String(x.id),note=x.note??NOTES[idStr]??'',w=TXW[idStr]||'';
 let rc=RECEIPTS[idStr]||'';
 return '<div class="item"><div><b>'+(tp=='pengeluaran'?'<i class="dot" style="background:'+warnaKat(cap(x.category))+'"></i>':'')+esc(judulTampil(x))+'</b><br>'+
 '<small class="meta"><span>'+t(tp)+'</span>'+(tp=='pengeluaran'?'<span>'+esc(katTeks(x.category||'Lainnya'))+'</span>':'')+
@@ -993,7 +1017,7 @@ return '<div class="sec s-'+cls+'"><div class="sech"><b>'+judul+' ('+arr.length+
 $('list').innerHTML=sec('in',t('pemasukan'),g.in)+sec('out',t('pengeluaran'),g.out)+sec('piu',t('secPiu'),g.piu)+sec('lain',t('secLain'),g.lain);
 }
 async function save(){
-if(saving)return;
+if(saving||!canWrite())return;
 let tp=$('type').value,ok=true;
 let amt=Number($('amount').value),judulIn=$('nama').value.trim(),tgl=$('tgl').value;
 if(!E('amount',Number.isFinite(amt)&&amt>0?'':t('isiJumlah')))ok=false;
@@ -1014,7 +1038,7 @@ else if(pv!==''){let tg=getTargets()[+pv];if(tg){judul=tg.nama;$('currency').val
 }
 if(tp=='tarik_tabungan'){
 let pv=$('pilihTarget').value,tg=(pv!==''&&pv!=='keep')?getTargets()[+pv]:null;
-let av=tersedia(tg?tg.nama:null,$('currency').value,editId);
+let av=tersedia(tg?tg.nama:(pv==='keep'&&keepOpt?keepOpt.nama:judul),$('currency').value,editId);
 if(!E('amount',amt<=av+1e-9?'':t('eTarik')+' ('+av.toLocaleString()+')'))return;
 }
 if(tp=='bayar_hutang'){
@@ -1038,37 +1062,44 @@ to_amount:tp=='tukar'?Number($('to_amount').value):null,
 to_currency:tp=='tukar'?$('to_currency').value:null,
 created_at:new Date(y,m-1,d,12).toISOString()
 };
-if(hasNoteCol)row.note=noteVal||null;
+if(hasNoteCol)row.note=noteVal;
 if(editId){
 let ori=D.find(v=>String(v.id)==String(editId));
 if(ori&&tglLokal(ori.created_at)===tgl)delete row.created_at;
 }
 const uid=user.id,originalId=editId,walletSnapshot=$('dompetTx').value,photoSnapshot=pendingFoto;
+if(!originalId){newTxId=newTxId||crypto.randomUUID();row.id=newTxId;}
 saving=true;$('btnSimpan').disabled=true;
 try{
 let r=originalId?
 await db.from('expenses').update(row).eq('id',originalId).eq('user_id',uid).select():
-await db.from('expenses').insert(row).select();
+await db.from('expenses').upsert(row,{onConflict:'id',ignoreDuplicates:true}).select();
 if(user?.id!==uid)return;
-if(r.error){E('amount',r.error.message);return;}
-let savedId=originalId?String(originalId):(r.data&&r.data[0]?String(r.data[0].id):null);
-if(savedId){
-let w=walletSnapshot;
-if(w){TXW[savedId]=w;lsSet('txw',TXW);}
-if(noteVal)NOTES[savedId]=noteVal;else delete NOTES[savedId];
-lsSet('notes',NOTES);
-if(photoSnapshot===''){
-delete RECEIPTS[savedId];lsSet('receipts',RECEIPTS);
-}else if(validReceipt(photoSnapshot)){
-RECEIPTS[savedId]=photoSnapshot;
-if(!lsSet('receipts',RECEIPTS)){delete RECEIPTS[savedId];toast(t('fotoBesar'),true);}
+if(r.error){E('amount',t('retrySame'));dataReady=false;setSync('syncError');return;}
+if(!r.data?.length&&!originalId){
+ r=await db.from('expenses').select('*').eq('user_id',uid).eq('id',row.id).maybeSingle();
+ if(user?.id!==uid)return;
+ if(r.error||!r.data||expenseKey(r.data)!==expenseKey(row)||(hasNoteCol&&(r.data.note??'')!==(row.note??''))){E('amount',t('saveConflict'));return;}
+ r={data:[r.data]};
 }
+if(!r.data?.length){E('amount',t('saveConflict'));return;}
+let savedId=String(r.data[0].id);
+let localOK=true;
+if(savedId){
+ const w=walletSnapshot;
+ if(w){const next={...TXW,[savedId]:w};if(lsSet('txw',next))TXW=next;else localOK=false;}
+ const notes={...NOTES};if(noteVal)notes[savedId]=noteVal;else delete notes[savedId];
+ if(lsSet('notes',notes))NOTES=notes;else localOK=false;
+ if(photoSnapshot===''||validReceipt(photoSnapshot)){
+  const photos={...RECEIPTS};if(photoSnapshot==='')delete photos[savedId];else photos[savedId]=photoSnapshot;
+  if(lsSet('receipts',photos))RECEIPTS=photos;else localOK=false;
+ }
 }
 tutup('sheetTx');
-toast(t('tersimpan'));
+toast(localOK?t('tersimpan'):t('storageError'),!localOK);
 await load();
-}finally{
-saving=false;$('btnSimpan').disabled=false;
+}catch(e){if(user?.id===uid){dataReady=false;setSync('syncError');E('amount',t('retrySame'));}}finally{
+if(user?.id===uid){saving=false;$('btnSimpan').disabled=false;setSync(syncState);}
 }
 }
 function editData(id){
@@ -1087,7 +1118,7 @@ if(x.to_currency)$('to_currency').value=x.to_currency;
 $('tgl').value=tglLokal(x.created_at)||hariIni();
 let idStr=String(x.id);
 if(TXW[idStr]&&WALLETS.includes(TXW[idStr]))$('dompetTx').value=TXW[idStr];
-$('catatan').value=x.note||NOTES[idStr]||'';
+$('catatan').value=x.note??NOTES[idStr]??'';
 fmtPrev($('amount'),'f_amount');
 fmtPrev($('to_amount'),'f_to_amount');
 let i=getTargets().findIndex(tg=>
@@ -1100,15 +1131,20 @@ $('txJudul').textContent=t('judulEdit');
 renderFotoPrev();toggle();kurs();buka('sheetTx');
 }
 async function hapus(id){
-if(!(await tanya(t('yakinHapus'))))return;
-let r=await db.from('expenses').delete().eq('id',id).eq('user_id',user.id);
-if(r.error)toast(r.error.message,true);
-else{
-let idStr=String(id);
-delete TXW[idStr];delete NOTES[idStr];delete RECEIPTS[idStr];
-lsSet('txw',TXW);lsSet('notes',NOTES);lsSet('receipts',RECEIPTS);
-toast(t('dihapus'));load();
-}
+ if(saving||!canWrite())return;
+ const uid=user.id;
+ if(!(await tanya(t('yakinHapus')))||user?.id!==uid||saving||!dataReady)return;
+ saving=true;
+ try{
+  const r=await db.from('expenses').delete().eq('id',id).eq('user_id',uid).select('id');
+  if(user?.id!==uid)return;
+  if(r.error||!r.data?.length){toast(t('saveConflict'),true);return;}
+  let idStr=String(id);
+  delete TXW[idStr];delete NOTES[idStr];delete RECEIPTS[idStr];
+  lsSet('txw',TXW);lsSet('notes',NOTES);lsSet('receipts',RECEIPTS);
+  toast(t('dihapus'));await load();
+ }catch(e){if(user?.id===uid){dataReady=false;setSync('syncError');}}
+ finally{if(user?.id===uid){saving=false;setSync(syncState);}}
 }
 const pad=n=>String(n).padStart(2,'0');
 const fmt=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
@@ -1184,29 +1220,21 @@ bk.map((b,i)=>'<div style="flex:1;min-width:0;display:flex;gap:1px;align-items:f
 }
 // ---------- transaksi berulang (disimpan di database, dibuat otomatis saat aplikasi dibuka) ----------
 async function loadRecurring(){
-const uid=user?.id;if(!uid)return;
-let r=await db.from('recurring').select('*').eq('user_id',uid).order('next_date');
-if(user?.id!==uid)return;
-if(r.error){rDb=false;R=[];return;}
-rDb=true;R=r.data||[];
+ const uid=user?.id;if(!uid)return false;
+ let r=await db.from('recurring').select('*').eq('user_id',uid).order('next_date');
+ if(user?.id!==uid)return false;
+ if(r.error){rDb=false;return false;}
+ rDb=true;R=r.data||[];return true;
 }
 async function prosesBerulang(){
-if(!rDb||!user)return;
-let hari=hariIni();
-for(let r of R){
-if(r.next_date>hari)continue;
-let tgl=r.next_date,rows=[],n=0;
-while(tgl<=hari&&n<24){
-let [y,m,d]=tgl.split('-').map(Number);
-rows.push({user_id:user.id,title:r.title,category:r.category,amount:+r.amount,currency:r.currency,type:r.type,created_at:new Date(y,m-1,d,12).toISOString()});
-tgl=tglBerikut(tgl,r.freq,r.anchor_day);n++;
-}
-let u=await db.from('recurring').update({next_date:tgl}).eq('id',r.id).eq('user_id',user.id).eq('next_date',r.next_date).select();
-if(u.error||!u.data||!u.data.length)continue;
-let ins=await db.from('expenses').insert(rows);
-if(ins.error)await db.from('recurring').update({next_date:r.next_date}).eq('id',r.id).eq('user_id',user.id);
-}
-await loadRecurring();
+ const uid=user?.id;if(!rDb||!uid)return false;
+ if(!R.some(r=>r.next_date<=hariIni()))return true;
+ try{
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  const r=await db.rpc('myfulus_process_recurring',{p_timezone:zone});
+  if(user?.id!==uid||r.error)return false;
+  return await loadRecurring()&&!R.some(r=>r.next_date<=hariIni());
+ }catch(e){return false;}
 }
 function rToggle(){
 let peng=$('rJenis').value=='pengeluaran';
@@ -1244,7 +1272,7 @@ type:tp,freq:$('rFreq').value,anchor_day:Number(tgl.split('-')[2]),next_date:tgl
 if(r.error){E('rJumlah',r.error.message);return;}
 $('rNama').value='';$('rJumlah').value='';$('f_rJumlah').textContent='';
 await loadRecurring();
-await prosesBerulang();
+recurringWarning=!await prosesBerulang();
 await load(false);
 toast(t('tersimpan'));
 renderBerulang();
@@ -1307,25 +1335,29 @@ syncDompetDropdowns();renderDompetSheet();buka('sheetDompet');
 function tambahDompet(){
 let nm=$('dNama').value.trim();
 if(!E('dNama',nm?(WALLETS.some(w=>w.toLowerCase()===nm.toLowerCase())?t('dAda'):''):t('isiTarget')))return;
-WALLETS.push(nm);lsSet('wallets',WALLETS);
+let next=[...WALLETS,nm];if(!lsSet('wallets',next))return;WALLETS=next;
 $('dNama').value='';syncDompetDropdowns();renderDompetSheet();render();toast(t('tersimpan'));
 }
 async function hapusDompet(i){
-if(WALLETS.length<=1){toast(t('dMin'),true);return;}
-if(!(await tanya(t('dHapusOk'))))return;
-WALLETS.splice(i,1);lsSet('wallets',WALLETS);
-syncDompetDropdowns();renderDompetSheet();render();toast(t('dihapus'));
+ const uid=user?.id,w=WALLETS[i];if(!uid||!w||!canWrite())return;
+ if(WALLETS.length<=1){toast(t('dMin'),true);return;}
+ const used=()=>D.some(x=>(TXW[String(x.id)]||WALLETS[0])===w)||WTR.some(tr=>tr.dari===w||tr.ke===w)||PRESETS.some(p=>p.dompet===w);
+ if(used()){toast(t('walletUsed'),true);return;}
+ if(!(await tanya(t('dHapusOk')))||user?.id!==uid||used())return;
+ const next=WALLETS.filter(x=>x!==w);
+ if(!lsSet('wallets',next))return;WALLETS=next;
+ syncDompetDropdowns();renderDompetSheet();render();toast(t('dihapus'));
 }
 function simpanTransfer(){
 let dari=$('trDari').value,ke=$('trKe').value,jml=Number($('trJml').value);
 if(!E('trJml',!(Number.isFinite(jml)&&jml>0)?t('isiJumlah'):dari===ke?t('trSama'):''))return;
-WTR.push({id:'tr_'+Date.now(),dari,ke,amount:jml,cur:$('trCur').value,date:hariIni()});
-lsSet('wtr',WTR);
+let next=[...WTR,{id:'tr_'+Date.now()+String(Math.floor(Math.random()*1000000)).padStart(6,'0'),dari,ke,amount:jml,cur:$('trCur').value,date:hariIni()}];
+if(!lsSet('wtr',next))return;WTR=next;
 $('trJml').value='';$('f_trJml').textContent='';
 renderDompetSheet();render();toast(t('trOk'));
 }
 function hapusTransfer(id){
-WTR=WTR.filter(tr=>tr.id!==id);lsSet('wtr',WTR);
+let next=WTR.filter(tr=>tr.id!==id);if(!lsSet('wtr',next))return;WTR=next;
 renderDompetSheet();render();toast(t('dihapus'));
 }
 // ---------- kategori kustom ----------
@@ -1341,12 +1373,12 @@ renderKatSheet();buka('sheetKat');
 function tambahKat(){
 let nm=cap($('kNama').value.trim());
 if(!E('kNama',nm?(allKats().some(k=>k.toLowerCase()===nm.toLowerCase())?t('kAda'):''):t('isiTarget')))return;
-CATS.push(nm);lsSet('cats',CATS);
+let next=[...CATS,nm];if(!lsSet('cats',next))return;CATS=next;
 $('kNama').value='';syncKatDropdowns();renderKatSheet();toast(t('tersimpan'));
 }
 async function hapusKat(i){
 if(!(await tanya(t('yakinHapus'))))return;
-CATS.splice(i,1);lsSet('cats',CATS);
+let next=CATS.filter((_,idx)=>idx!==i);if(!lsSet('cats',next))return;CATS=next;
 syncKatDropdowns();renderKatSheet();toast(t('dihapus'));
 }
 // ---------- estimasi total & kurs manual ----------
@@ -1380,7 +1412,7 @@ let el=$('kr_'+c),v=el?Number(el.value):0;
 if(Number.isFinite(v)&&v>0)map[c]=v;
 });
 }
-RATES={base,map};lsSet('rates',RATES);
+let next={base,map};if(!lsSet('rates',next))return;RATES=next;
 tutup('sheetKurs');render();toast(t('kursOk'));
 }
 // ---------- preset transaksi cepat ----------
@@ -1410,8 +1442,8 @@ function simpanPreset(){
 let tp=$('prJenis').value,jml=Number($('prJml').value);
 if(!E('prJml',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))return;
 let nama=$('prNama').value.trim()||(tp==='pemasukan'?t('pemasukan'):katTeks($('prKat').value));
-PRESETS.push({nama,type:tp,kategori:$('prKat').value,amount:jml,currency:$('prCur').value,dompet:WALLETS[0]||''});
-lsSet('presets',PRESETS);
+let next=[...PRESETS,{nama,type:tp,kategori:$('prKat').value,amount:jml,currency:$('prCur').value,dompet:WALLETS[0]||''}];
+if(!lsSet('presets',next))return;PRESETS=next;
 $('prNama').value='';$('prJml').value='';$('f_prJml').textContent='';
 renderPresetList();renderPresetChips();toast(t('presetOk'));
 }
@@ -1419,11 +1451,11 @@ function simpanFormJadiPreset(){
 let tp=$('type').value,jml=Number($('amount').value);
 if(!E('amount',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))return;
 let nama=$('nama').value.trim()||(tp==='pemasukan'?t('pemasukan'):katTeks($('kategori').value));
-PRESETS.push({nama,type:tp,kategori:$('kategori').value,amount:jml,currency:$('currency').value,dompet:$('dompetTx').value});
-lsSet('presets',PRESETS);renderPresetChips();toast(t('presetOk'));
+let next=[...PRESETS,{nama,type:tp,kategori:$('kategori').value,amount:jml,currency:$('currency').value,dompet:$('dompetTx').value}];
+if(!lsSet('presets',next))return;PRESETS=next;renderPresetChips();toast(t('presetOk'));
 }
 function hapusPreset(i){
-PRESETS.splice(i,1);lsSet('presets',PRESETS);
+let next=PRESETS.filter((_,idx)=>idx!==i);if(!lsSet('presets',next))return;PRESETS=next;
 renderPresetList();renderPresetChips();toast(t('dihapus'));
 }
 // ---------- backup JSON & import JSON/CSV ----------
@@ -1432,146 +1464,206 @@ importBuf=null;$('impFile').value='';$('impPreview').innerHTML='';$('btnDoImp').
 buka('sheetBackup');
 }
 function exportJSON(){
+if(!dataReady||loading||saving){toast(t('backupIncomplete'),true);return;}
 let payload={
-app:'MyFulus',version:2,exported_at:new Date().toISOString(),
-expenses:D,targets:T,budgets:B,recurring:R,
+app:'MyFulus',version:3,owner_id:user.id,exported_at:new Date().toISOString(),
+expenses:D,targets:T,budgets:B,recurring:R,legacy_local:{targets:lokalTargets(),budgets:lsGet('budgets',{})},
 cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,receipts:RECEIPTS,presets:PRESETS,rates:RATES
 };
 let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
 a.download='myfulus-backup-'+hariIni()+'.json';
-a.click();
+a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-function parseCSVLine(line){
-let out=[],cur='',inQ=false;
-for(let i=0;i<line.length;i++){
-let ch=line[i];
-if(inQ){
-if(ch==='"'&&line[i+1]==='"'){cur+='"';i++;}
-else if(ch==='"')inQ=false;
-else cur+=ch;
-}else{
-if(ch==='"')inQ=true;
-else if(ch===','){out.push(cur);cur='';}
-else cur+=ch;
-}
-}
-out.push(cur);return out;
+// CSV parser accepts quoted commas, quotes and multiline memo fields.
+function parseCSV(text){
+ let records=[],row=[],field='',quoted=false,closed=false;
+ const push=()=>{row.push(field);field='';closed=false;};
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"'){quoted=false;closed=true;}else field+=c;continue;}
+  if(c===','){push();continue;}
+  if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;push();if(row.some(x=>x!==''))records.push(row);row=[];continue;}
+  if(closed)throw Error('invalid CSV');
+  if(c==='"'){if(field!=='')throw Error('invalid CSV');quoted=true;}else field+=c;
+ }
+ if(quoted)throw Error('invalid CSV');
+ push();if(row.some(x=>x!==''))records.push(row);return records;
 }
 function unescCsv(s){
-s=String(s||'');
-if(/^'[=+\-@]/.test(s))s=s.slice(1);
-return s;
+ s=String(s??'');
+ if(/^'([\t\r]|\s*[=+\-@])/.test(s))s=s.slice(1);
+ return s;
+}
+function expenseKey(x){
+ return JSON.stringify([tglLokal(x.created_at),String(x.title||'').trim(),cap(x.category),x.type||'pengeluaran',Number(x.amount),x.currency, x.to_amount==null?null:Number(x.to_amount),x.to_currency||null]);
+}
+async function stableUUID(seed){
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed)));
+ hash[6]=(hash[6]&15)|0x50;hash[8]=(hash[8]&63)|0x80;
+ const h=Array.from(hash.slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+ return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function parseBackupCore(j){
+ const targets=j.targets??[],budgets=j.budgets??{};
+ if(!Array.isArray(targets)||!plainObj(budgets))throw Error('invalid targets or budgets');
+ const ts=targets.map(v=>{
+  if(!plainObj(v)||!validText(v.nama,500)||!validCurrency(v.cur)||!validAmount(v.jumlah))throw Error('invalid target');
+  return {nama:v.nama.trim(),cur:v.cur,jumlah:Number(v.jumlah)};
+ });
+ const bs=Object.entries(budgets).map(([k,v])=>{
+  const c=k.split(' ').pop(),kategori=k.slice(0,k.length-c.length-1).trim();
+  if(!validCurrency(c)||!validText(kategori,500)||!validAmount(v))throw Error('invalid budget');
+  return {kategori:cap(kategori),cur:c,jumlah:Number(v)};
+ });
+ return {targets:ts,budgets:bs};
+}
+async function restoreBackupCore(core,uid){
+ if(!core)return true;
+ if(!await loadTargets()||user?.id!==uid||!await loadBudgets()||user?.id!==uid)return false;
+ const targetKey=x=>JSON.stringify([x.nama.trim().toLowerCase(),x.cur]);
+ const known=new Set(T.map(targetKey)),missing=[];
+ for(const x of core.targets){const key=targetKey(x);if(known.has(key))continue;known.add(key);missing.push({id:await stableUUID(JSON.stringify([uid,'target',key])),user_id:uid,...x});}
+ if(user?.id!==uid)return false;
+ for(let i=0;i<missing.length;i+=100){
+  if(user?.id!==uid)return false;
+  const r=await db.from('targets').upsert(missing.slice(i,i+100),{onConflict:'id',ignoreDuplicates:true});
+  if(r.error)return false;
+ }
+ const seen=new Set(bRows.map(x=>keyBud(x.kategori,x.cur))),budgets=[];
+ for(const x of core.budgets){const k=keyBud(x.kategori,x.cur);if(seen.has(k))continue;seen.add(k);budgets.push({user_id:uid,...x});}
+ for(let i=0;i<budgets.length;i+=100){
+  if(user?.id!==uid)return false;
+  const r=await db.from('budgets').upsert(budgets.slice(i,i+100),{onConflict:'user_id,kategori,cur',ignoreDuplicates:true});
+  if(r.error)return false;
+ }
+ return user?.id===uid&&await loadTargets()&&user?.id===uid&&await loadBudgets();
+}
+function importRow(x,sourceOwner='',wallet=''){
+ const row=normalizeExpense(x);
+ return {...row,sourceId:validUUID(x.id)?x.id:null,sourceOwner:validUUID(x.user_id)?x.user_id:(validUUID(sourceOwner)?sourceOwner:null),wallet:validText(wallet,500)?wallet:''};
 }
 async function bacaImport(inp){
-let file=inp.files&&inp.files[0];if(!file)return;
-importBuf=null;$('btnDoImp').hidden=true;
-try{
-if(file.size>20*1024*1024)throw new Error('file too large');
-let txt=(await file.text()).replace(/^\ufeff/,'');
-if(file.name.toLowerCase().endsWith('.json')||txt.trim().startsWith('{')){
-let j=JSON.parse(txt);
-if(!plainObj(j)||j.app!=='MyFulus'||!Array.isArray(j.expenses)||![1,2].includes(j.version))throw new Error('invalid backup');
-let exps=j.expenses.map(normalizeExpense);
-importBuf={kind:'json',data:cleanExtras(j,true),rows:exps};
-}else{
-let lines=txt.split(/\r?\n/).filter(l=>l.trim());
-if(lines.length<2)throw new Error(t('impGagal'));
-let hdr=parseCSVLine(lines[0]).map(h=>h.trim().toLowerCase());
-let col=n=>hdr.indexOf(n);
-let rows=[];
-for(let i=1;i<lines.length;i++){
-let c=parseCSVLine(lines[i]);
-let tgl=unescCsv(c[col('tanggal')]),amt=Number(unescCsv(c[col('jumlah')])),cur=unescCsv(c[col('mata_uang')]);
-if(!tglValid(tgl)||!validAmount(amt)||!validCurrency(cur))throw new Error('invalid CSV row');
-let [y,m,d]=tgl.split('-').map(Number);
-rows.push({
-title:unescCsv(c[col('nama')])||'Imported',
-category:unescCsv(c[col('kategori')])||'Lainnya',
-type:unescCsv(c[col('type')])||'pengeluaran',
-amount:amt,currency:cur,
-to_amount:col('dapat')>=0&&c[col('dapat')]?Number(unescCsv(c[col('dapat')])):null,
-to_currency:col('mata_uang_tujuan')>=0&&c[col('mata_uang_tujuan')]?unescCsv(c[col('mata_uang_tujuan')]):null,
-created_at:new Date(y,m-1,d,12).toISOString()
-});
+ const uid=user?.id,file=inp.files&&inp.files[0];if(!uid||!file)return;
+ importBuf=null;$('btnDoImp').hidden=true;
+ try{
+  if(file.size>20*1024*1024)throw Error('file too large');
+  const txt=(await file.text()).replace(/^\ufeff/,'');if(user?.id!==uid||inp.files?.[0]!==file)return;
+  if(file.name.toLowerCase().endsWith('.json')||txt.trim().startsWith('{')){
+   const j=JSON.parse(txt);
+   if(!plainObj(j)||j.app!=='MyFulus'||!Array.isArray(j.expenses)||![1,2,3].includes(j.version))throw Error('invalid backup');
+   const extras=cleanExtras(j,true);
+   importBuf={kind:'json',data:extras,core:parseBackupCore(j),rows:j.expenses.map(x=>importRow({...x,note:x.note??extras.notes[x.id]??''},j.owner_id,extras.txw[x.id]))};
+  }else{
+   const lines=parseCSV(txt);
+   if(lines.length<2)throw Error('empty CSV');
+   const hdr=lines[0].map(h=>h.trim().toLowerCase()),col=n=>hdr.indexOf(n),rows=[];
+   for(const n of ['tanggal','jumlah','mata_uang'])if(col(n)<0)throw Error('missing CSV column');
+   for(const c of lines.slice(1)){
+    if(c.length!==hdr.length)throw Error('invalid CSV row');
+    const get=n=>unescCsv(c[col(n)]),tgl=get('tanggal'),amt=Number(get('jumlah')),cur=get('mata_uang');
+    if(!tglValid(tgl)||!validAmount(amt)||!validCurrency(cur))throw Error('invalid CSV row');
+    const [y,m,d]=tgl.split('-').map(Number);
+    rows.push(importRow({id:get('id'),title:get('nama')||'Imported',category:get('kategori')||'Lainnya',type:get('type')||'pengeluaran',amount:amt,currency:cur,to_amount:get('dapat')?Number(get('dapat')):null,to_currency:get('mata_uang_tujuan')||null,created_at:get('created_at')||new Date(y,m-1,d,12).toISOString(),note:get('catatan')},get('owner_id'),get('dompet')));
+   }
+   importBuf={kind:'csv',rows};
+  }
+  $('impPreview').innerHTML='<div class="okmsg">'+esc(t('impSiap'))+': '+importBuf.rows.length+' '+esc(t('impTx'))+'</div><small>'+esc(t('importScope'))+'</small>';
+  $('btnDoImp').hidden=!importBuf.rows.length&&importBuf.kind!=='json';
+ }catch(e){if(user?.id===uid){importBuf=null;$('btnDoImp').hidden=true;$('impPreview').textContent=t('importInvalid');}}
 }
-importBuf={kind:'csv',rows:rows.map(normalizeExpense)};
+async function planImport(rows,existing,uid){
+ const byId=new Map(existing.map(x=>[String(x.id),x])),byKey=new Map(),used=new Set(),seenSource=new Set(),counts=new Map(),plan=[];
+ for(const x of existing){const k=expenseKey(x);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(String(x.id));}
+ // Reserve direct IDs first, so legacy rows cannot claim them.
+ for(const x of rows){
+  if(!x.sourceId)continue;
+  const id=x.sourceOwner===uid||(!x.sourceOwner&&byId.has(x.sourceId))?x.sourceId:await stableUUID(JSON.stringify([uid,'backup',x.sourceId]));
+  if(seenSource.has(id))continue;seenSource.add(id);used.add(id);plan.push({id,x,exists:byId.has(id)});
+ }
+ for(const x of rows){
+  if(x.sourceId)continue;
+  const key=expenseKey(x),n=(counts.get(key)||0)+1;counts.set(key,n);
+  const stable=await stableUUID(JSON.stringify([uid,'legacy',key,n]));
+  const matched=byId.has(stable)&&!used.has(stable)?stable:(byKey.get(key)||[]).find(id=>!used.has(id));
+  const id=matched||stable;used.add(id);plan.push({id,x,exists:byId.has(id)});
+ }
+ return plan;
 }
-$('impPreview').innerHTML='<div class="okmsg">'+esc(t('impSiap'))+': '+importBuf.rows.length+' '+esc(t('impTx'))+'</div>';
-$('btnDoImp').hidden=!importBuf.rows.length&&!(importBuf.kind==='json');
-}catch(e){
-importBuf=null;$('btnDoImp').hidden=true;
-$('impPreview').innerHTML='<div class="err">'+esc(t('importInvalid'))+'</div>';
-}
+function mergeImportedExtras(buffer,plan){
+ const j=buffer.data||{},next={cats:[...new Set([...CATS,...(j.cats||[])])],wallets:[...new Set([...WALLETS,...(j.wallets||[])])],
+  wtr:[...WTR],presets:[...PRESETS],rates:RATES,notes:{...NOTES},txw:{...TXW},receipts:{...RECEIPTS}};
+ const trIds=new Set(next.wtr.map(x=>x.id));for(const tr of j.wtr||[])if(!trIds.has(tr.id)){trIds.add(tr.id);next.wtr.push(tr);}
+ const presetKey=x=>JSON.stringify([x.nama,x.type,x.kategori,Number(x.amount),x.currency,x.dompet]);
+ const prIds=new Set(next.presets.map(presetKey));for(const pr of j.presets||[])if(!prIds.has(presetKey(pr))){prIds.add(presetKey(pr));next.presets.push(pr);}
+ if(!RATES.base&&j.rates?.base)next.rates=j.rates;
+ for(const {id,x} of plan){
+  if(x.wallet&&!Object.hasOwn(next.txw,id))next.txw[id]=x.wallet;
+  if(x.note&&!Object.hasOwn(next.notes,id))next.notes[id]=x.note;
+  const rc=j.receipts?.[x.sourceId];if(rc&&!Object.hasOwn(next.receipts,id))next.receipts[id]=rc;
+ }
+ next.wallets=[...new Set([...next.wallets,...Object.values(next.txw),...next.wtr.flatMap(tr=>[tr.dari,tr.ke])])];
+ return next;
 }
 async function jalankanImport(){
-if(!importBuf||!user||saving)return;
-const uid=user.id,buffer=importBuf;
-saving=true;$('btnDoImp').disabled=true;
-try{
-if(buffer.kind==='json'){
-let j=buffer.data;
-if(Array.isArray(j.cats)){CATS=[...new Set([...CATS,...j.cats])];lsSet('cats',CATS);}
-if(Array.isArray(j.wallets)&&j.wallets.length){WALLETS=[...new Set([...WALLETS,...j.wallets])];lsSet('wallets',WALLETS);}
-if(Array.isArray(j.wtr)){let ids=new Set(WTR.map(x=>x.id));j.wtr.forEach(x=>{if(x.id&&!ids.has(x.id))WTR.push(x);});lsSet('wtr',WTR);}
-if(Array.isArray(j.presets)&&j.presets.length){PRESETS=PRESETS.concat(j.presets);lsSet('presets',PRESETS);}
-if(j.rates&&typeof j.rates==='object'&&j.rates.base){RATES=j.rates;lsSet('rates',RATES);}
-if(j.notes&&typeof j.notes==='object'){Object.assign(NOTES,j.notes);lsSet('notes',NOTES);}
-if(j.txw&&typeof j.txw==='object'){Object.assign(TXW,j.txw);lsSet('txw',TXW);}
-if(j.receipts&&typeof j.receipts==='object'){Object.assign(RECEIPTS,j.receipts);lsSet('receipts',RECEIPTS);}
-syncKatDropdowns();syncDompetDropdowns();
+ if(!importBuf||!user||saving||!canWrite())return;
+ const uid=user.id,buffer=importBuf;
+ saving=true;$('btnDoImp').disabled=true;
+ let inserted=0,confirmed=[];
+ try{
+  // Refresh before matching, otherwise a stale snapshot can reimport existing rows.
+  if(!await load(false)||user?.id!==uid)throw Error('sync');
+  const plan=await planImport(buffer.rows,D,uid);
+  if(user?.id!==uid)return;
+  confirmed=plan.filter(v=>v.exists);
+  const missing=plan.filter(v=>!v.exists);
+  for(let i=0;i<missing.length;i+=100){
+   if(user?.id!==uid)return;
+   const chunk=missing.slice(i,i+100);
+   const rows=chunk.map(({id,x})=>{
+    const {sourceId,sourceOwner,wallet,note,...rest}=x;
+    return {id,user_id:uid,...rest,...(hasNoteCol?{note}: {})};
+   });
+   // Stable IDs + ignore existing rows: safely repeat after lost response.
+   const r=await db.from('expenses').upsert(rows,{onConflict:'id',ignoreDuplicates:true}).select('id');
+   if(user?.id!==uid)return;
+   if(r.error)throw Error('insert');
+   const verified=await db.from('expenses').select('id').eq('user_id',uid).in('id',chunk.map(v=>v.id));
+   if(user?.id!==uid)return;
+   const ids=new Set((verified.data||[]).map(v=>String(v.id)));
+   if(verified.error)throw Error('verify');
+   confirmed.push(...chunk.filter(v=>ids.has(v.id)));inserted+=(r.data||[]).length;
+   if(ids.size!==chunk.length)throw Error('incomplete');
+  }
+  if(!saveImportedExtras(buffer,confirmed))throw Error('local storage');
+  if(!await restoreBackupCore(buffer.core,uid))throw Error('core restore');
+  if(!await load(false)||user?.id!==uid)throw Error('sync');
+  tutup('sheetBackup');importBuf=null;
+  toast(t('importDone')+' ('+inserted+' '+t('impTx')+')');
+ }catch(e){
+  if(user?.id!==uid)return;
+  // Already confirmed transactions may be safely linked to their old metadata.
+  if(confirmed.length)saveImportedExtras(buffer,confirmed);
+  dataReady=false;setSync('syncError');$('impPreview').textContent=t('importPartial2');toast(t('importPartial2'),true);
+ }finally{if(user?.id===uid){saving=false;$('btnDoImp').disabled=false;setSync(syncState);}}
 }
-// hindari duplikat sederhana berdasarkan tanggal+title+amount+currency+type
-let seen=new Set(D.map(x=>[tglLokal(x.created_at),(x.title||'').trim().toLowerCase(),+x.amount,x.currency,x.type||'pengeluaran'].join('|')));
-let toIns=[];
-buffer.rows.forEach(x=>{
-let key=[tglLokal(x.created_at),(x.title||'').trim().toLowerCase(),+x.amount,x.currency,x.type||'pengeluaran'].join('|');
-if(seen.has(key)||!(+x.amount>0)||!x.currency)return;
-seen.add(key);
-let row={user_id:uid,title:x.title||'Imported',category:x.category||'Lainnya',amount:+x.amount,currency:x.currency,type:x.type||'pengeluaran',to_amount:x.to_amount||null,to_currency:x.to_currency||null,created_at:x.created_at||new Date().toISOString()};
-if(hasNoteCol&&x.note)row.note=x.note;
-toIns.push(row);
-});
-let inserted=0,failed=false;
-for(let i=0;i<toIns.length;i+=200){
-if(user?.id!==uid)return;
-let chunk=toIns.slice(i,i+200);
-let r=await db.from('expenses').insert(chunk);
-if(user?.id!==uid)return;
-if(r.error){failed=true;break;}
-inserted+=chunk.length;
-}
-tutup('sheetBackup');
-await load(true);
-toast(failed?t('importPartial')+inserted:(inserted?t('impOk')+': '+inserted+' '+t('impTx'):t('impNoData')),failed);
-}finally{saving=false;$('btnDoImp').disabled=false;}
+function saveImportedExtras(buffer,plan){
+ const x=mergeImportedExtras(buffer,plan);
+ let ok=true;
+ for(const key of Object.keys(x))if(!lsSet(key,x[key]))ok=false;
+ loadExtras();return ok;
 }
 // ---------- anggaran per kategori (database, fallback ke HP kalau tabel belum ada) ----------
 const keyBud=(k,c)=>cap(k)+' '+c;
 function simpanLokalBud(){localStorage.setItem('myfulus_budgets:'+user.id,JSON.stringify(B));}
 async function loadBudgets(){
-const uid=user?.id;if(!uid)return;
-B={};bDb=false;bRows=[];
-let r=await db.from('budgets').select('*').eq('user_id',uid);
-if(user?.id!==uid)return;
-if(r.error){
-let x=null;
-try{x=JSON.parse(localStorage.getItem('myfulus_budgets:'+user.id));}catch(e){}
-B=(x&&typeof x==='object')?x:Object.assign({},BUD_DEF);
-return;
-}
-bDb=true;bRows=r.data||[];
-let flag='myfulus_bud_init:'+user.id;
-if(!bRows.length&&!localStorage.getItem(flag)){
-let ins=await db.from('budgets').insert(Object.entries(BUD_DEF).map(([k,v])=>{
-let c=k.split(' ').pop();
-return{user_id:uid,kategori:k.slice(0,k.length-c.length-1),cur:c,jumlah:v};
-})).select();
-if(user?.id!==uid)return;
-if(!ins.error)bRows=ins.data||[];
-}
-localStorage.setItem(flag,'1');
-bRows.forEach(v=>{B[v.kategori+' '+v.cur]=+v.jumlah;});
+ const uid=user?.id;if(!uid)return false;
+ let r=await db.from('budgets').select('*').eq('user_id',uid);
+ if(user?.id!==uid)return false;
+ if(r.error){bDb=false;return false;}
+ bDb=true;bRows=r.data||[];B={};
+ bRows.forEach(v=>{B[v.kategori+' '+v.cur]=+v.jumlah;});
+ return true;
 }
 function renderBudgetList(){
 let ent=Object.entries(B).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -1587,7 +1679,7 @@ $('bJumlah').value='';$('f_bJumlah').textContent='';E('bJumlah','');
 renderBudgetList();buka('sheetBudget');
 }
 async function simpanBudget(){
-if(saving)return;
+if(saving||!canWrite()||!bDb)return;
 let kat=cap($('bKat').value),cur=$('bCur').value,jml=Number($('bJumlah').value);
 if(!E('bJumlah',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))return;
 saving=true;
@@ -1595,14 +1687,14 @@ try{
 if(bDb){
 let r=await db.from('budgets').upsert({user_id:user.id,kategori:kat,cur:cur,jumlah:jml},{onConflict:'user_id,kategori,cur'});
 if(r.error){E('bJumlah',r.error.message);return;}
-await loadBudgets();
+if(!await loadBudgets()){dataReady=false;setSync('syncError');return;}
 }else{B[keyBud(kat,cur)]=jml;simpanLokalBud();}
 $('bJumlah').value='';$('f_bJumlah').textContent='';
 render();renderBudgetList();toast(t('tersimpan'));
 }finally{saving=false;}
 }
 async function hapusBudget(key){
-if(saving)return;
+if(saving||!canWrite()||!bDb)return;
 saving=true;
 try{
 if(bDb){
@@ -1611,7 +1703,7 @@ if(row){
 let r=await db.from('budgets').delete().eq('id',row.id).eq('user_id',user.id);
 if(r.error){toast(r.error.message,true);return;}
 }
-await loadBudgets();
+if(!await loadBudgets()){dataReady=false;setSync('syncError');return;}
 }else{delete B[key];simpanLokalBud();}
 render();renderBudgetList();toast(t('dihapus'));
 }finally{saving=false;}
@@ -1624,19 +1716,21 @@ if(/^[\t\r]|^\s*[=+\-@]/.test(s))s="'"+s;
 return '"'+s.replace(/"/g,'""')+'"';
 }
 function exportCSV(){
-let rows=[['tanggal','nama','kategori','type','jumlah','mata_uang','dapat','mata_uang_tujuan','dompet','catatan']];
+if(!dataReady||loading||saving){toast(t('backupIncomplete'),true);return;}
+let rows=[['tanggal','nama','kategori','type','jumlah','mata_uang','dapat','mata_uang_tujuan','dompet','catatan','id','created_at','owner_id']];
 let fb=$('fbln').value,qc=$('cari').value.toLowerCase();
-let dataCsv=D.filter(x=>(!fb||tglLokal(x.created_at).startsWith(fb))&&(!qc||((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note||NOTES[String(x.id)]||'')).toLowerCase().includes(qc)));
+let fj=$('fJenis').value,fk=$('fKat').value,fc=$('fCur').value;
+let dataCsv=D.filter(x=>(!fb||tglLokal(x.created_at).startsWith(fb))&&(!qc||((x.title||x.name||'')+' '+(x.category||'')+' '+(x.note??NOTES[String(x.id)]??'')).toLowerCase().includes(qc))&&(!fj||x.type===fj)&&(!fk||cap(x.category)===cap(fk))&&(!fc||x.currency===fc));
 dataCsv.forEach(x=>{
 let idStr=String(x.id);
 rows.push([tglLokal(x.created_at),x.title||x.name||'',x.category||'',
-x.type||'pengeluaran',x.amount,x.currency,x.to_amount||'',x.to_currency||'',TXW[idStr]||'',x.note||NOTES[idStr]||'']);
+x.type||'pengeluaran',x.amount,x.currency,x.to_amount||'',x.to_currency||'',TXW[idStr]||'',x.note??NOTES[idStr]??'',idStr,x.created_at,user.id]);
 });
 let csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n')+'\n';
 let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
 a.download='myfulus'+(fb?'-'+fb:'')+'.csv';
-a.click();
+a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 ['email','pass'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')login();}));
 $('tema').value=localStorage.getItem('tema')||'gelap';
@@ -1732,14 +1826,19 @@ const MF_ACTIONS = Object.freeze({
   a84: function(event){bukaTxPreset(PRESETS[+this.dataset.i]);},
   a85: function(event){bukaPreset();},
   a86: function(event){hapusPreset(+this.dataset.index);},
-  a87: function(event){hapusBudget(this.dataset.k);}
+  a87: function(event){hapusBudget(this.dataset.k);},
+  a88: function(event){refreshCloud();}
 });
 for (const eventName of ['click','input','change']) {
   document.addEventListener(eventName,event=>{
     const el=event.target instanceof Element
       ? event.target.closest('[data-mf-'+eventName+']') : null;
     if(!el || el.disabled) return;
-    const action=MF_ACTIONS[el.getAttribute('data-mf-'+eventName)];
+    const name=el.getAttribute('data-mf-'+eventName);
+    const guarded=['a9','a10','a12','a13','a14','a25','a26','a29','a32','a36','a37','a38','a39','a40','a46','a48','a50','a52','a56','a60','a62','a63','a64','a70','a71','a72','a73','a74','a76','a77','a80','a81','a82','a83','a84','a85','a86','a87','a11'];
+    if(guarded.includes(name)&&(saving||!canWrite()))return;
+    if(saving&&['a6','a18','a61'].includes(name))return;
+    const action=MF_ACTIONS[name];
     if(typeof action==='function' && Object.hasOwn(MF_ACTIONS,el.getAttribute('data-mf-'+eventName))) {
       action.call(el,event);
     }
