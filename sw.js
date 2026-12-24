@@ -1,6 +1,6 @@
 const SCOPE_URL=new URL(self.registration.scope);
 const PREFIX='myfulus:'+SCOPE_URL.pathname+':';
-const CACHE=PREFIX+'reliability-v2';
+const CACHE=PREFIX+'cloudsync-v3';
 const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4';
 const SHELL=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','icon.png'];
 const localUrls=new Set(SHELL.map(x=>new URL(x,SCOPE_URL).href));

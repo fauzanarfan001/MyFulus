@@ -35,7 +35,7 @@ piutang:'Piutang (pinjamkan)',terima_piutang:'Terima Piutang',sisaPiutang:'Sisa 
 privasi:'Sembunyikan saldo',dompet:'Dompet',dompetJudul:'Dompet & Transfer',dompetTunai:'Tunai',saldoDompet:'Saldo per Dompet',tambahDompet:'Tambah dompet baru',dPh:'Contoh: Bank / E-Wallet',dAda:'Dompet sudah ada',dMin:'Minimal harus ada 1 dompet',dHapusOk:'Hapus dompet ini? Transaksi lama tetap ada.',
 trJudul:'Transfer Antar Dompet',trDari:'Dari',trKe:'Ke',trSama:'Dompet asal dan tujuan harus berbeda',trBtn:'Transfer',trOk:'Transfer tersimpan',trRiwayat:'Riwayat Transfer',
 katJudul:'Kategori Kustom',tambahKat:'Nama kategori baru',kPh:'Contoh: Kopi / Paket Data',kAda:'Kategori sudah ada',kKosong:'Belum ada kategori kustom.',
-kursJudul:'Estimasi Total & Kurs Manual',baseCur:'Mata uang utama',kursHint:'Isi nilai 1 mata uang asing dalam mata uang utama. Data disimpan di perangkat ini.',autoKurs:'Ambil dari riwayat Tukar Uang',autoKursOk:'Kurs diperbarui dari riwayat',autoKursNo:'Belum ada riwayat Tukar Uang yang cocok',simpanKurs:'Simpan Kurs',kursOk:'Kurs tersimpan',estimasi:'Estimasi Total Kekayaan',belumKurs:'Belum ada kurs untuk',
+kursJudul:'Estimasi Total & Kurs Manual',baseCur:'Mata uang utama',kursHint:'Isi nilai 1 mata uang asing dalam mata uang utama. Data disinkronkan ke akun ini.',autoKurs:'Ambil dari riwayat Tukar Uang',autoKursOk:'Kurs diperbarui dari riwayat',autoKursNo:'Belum ada riwayat Tukar Uang yang cocok',simpanKurs:'Simpan Kurs',kursOk:'Kurs tersimpan',estimasi:'Estimasi Total Kekayaan',belumKurs:'Belum ada kurs untuk',
 insightJudul:'Insight Bulanan',rataHari:'Rata-rata keluar/hari',vsLalu:'vs bulan lalu',
 alertJudul:'Peringatan Anggaran',alertOver:'Melebihi anggaran!',alertWarn:'Hampir mencapai batas',
 presetJudul:'Preset Transaksi Cepat',presetHint:'Tambahkan transaksi rutin supaya bisa dicatat sekali ketuk di tab Transaksi.',presetBtn:'Jadikan Preset Cepat',presetNama:'Nama preset',presetPh:'Contoh: Makan siang',presetAdd:'Tambah Preset',presetOk:'Preset tersimpan',presetKosong:'Belum ada preset.',presetChip:'+ Preset',
@@ -50,7 +50,7 @@ piutang:'Receivable (lend)',terima_piutang:'Collect Receivable',sisaPiutang:'Rem
 privasi:'Hide balances',dompet:'Wallet',dompetJudul:'Wallets & Transfers',dompetTunai:'Cash',saldoDompet:'Balance by Wallet',tambahDompet:'Add new wallet',dPh:'e.g. Bank / E-Wallet',dAda:'Wallet already exists',dMin:'At least 1 wallet is required',dHapusOk:'Delete this wallet? Existing transactions remain.',
 trJudul:'Transfer Between Wallets',trDari:'From',trKe:'To',trSama:'Source and destination wallets must differ',trBtn:'Transfer',trOk:'Transfer saved',trRiwayat:'Transfer History',
 katJudul:'Custom Categories',tambahKat:'New category name',kPh:'e.g. Coffee / Data Plan',kAda:'Category already exists',kKosong:'No custom categories yet.',
-kursJudul:'Net Worth & Manual Rates',baseCur:'Base currency',kursHint:'Enter how much 1 foreign unit equals in your base currency. Stored locally on this device.',autoKurs:'Use latest Exchange history',autoKursOk:'Rates updated from history',autoKursNo:'No matching Exchange history found',simpanKurs:'Save Rates',kursOk:'Rates saved',estimasi:'Estimated Net Worth',belumKurs:'No rate set for',
+kursJudul:'Net Worth & Manual Rates',baseCur:'Base currency',kursHint:'Enter how much 1 foreign unit equals in your base currency. Synced to this account.',autoKurs:'Use latest Exchange history',autoKursOk:'Rates updated from history',autoKursNo:'No matching Exchange history found',simpanKurs:'Save Rates',kursOk:'Rates saved',estimasi:'Estimated Net Worth',belumKurs:'No rate set for',
 insightJudul:'Monthly Insights',rataHari:'Avg daily spend',vsLalu:'vs last month',
 alertJudul:'Budget Alert',alertOver:'Over budget!',alertWarn:'Approaching limit',
 presetJudul:'Quick Transaction Presets',presetHint:'Add frequent transactions for one-tap logging on the Transactions tab.',presetBtn:'Save as Quick Preset',presetNama:'Preset name',presetPh:'e.g. Lunch',presetAdd:'Add Preset',presetOk:'Preset saved',presetKosong:'No presets yet.',presetChip:'+ Preset',
@@ -65,7 +65,7 @@ piutang:'Piutang (bagi pinjam)',terima_piutang:'Terima Piutang',sisaPiutang:'Bak
 privasi:'Sembunyi baki',dompet:'Dompet',dompetJudul:'Dompet & Pindahan',dompetTunai:'Tunai',saldoDompet:'Baki ikut Dompet',tambahDompet:'Tambah dompet baru',dPh:'Contoh: Bank / E-Wallet',dAda:'Dompet sudah ada',dMin:'Sekurang-kurangnya 1 dompet diperlukan',dHapusOk:'Padam dompet ini? Transaksi lama kekal.',
 trJudul:'Pindahan Antara Dompet',trDari:'Dari',trKe:'Ke',trSama:'Dompet asal dan tujuan mesti berbeza',trBtn:'Pindah',trOk:'Pindahan disimpan',trRiwayat:'Sejarah Pindahan',
 katJudul:'Kategori Tersuai',tambahKat:'Nama kategori baru',kPh:'Contoh: Kopi / Pelan Data',kAda:'Kategori sudah ada',kKosong:'Belum ada kategori tersuai.',
-kursJudul:'Anggaran Jumlah & Kadar Manual',baseCur:'Mata wang utama',kursHint:'Masukkan nilai 1 mata wang asing dalam mata wang utama. Disimpan pada peranti ini.',autoKurs:'Ambil dari sejarah Tukar Wang',autoKursOk:'Kadar dikemas kini dari sejarah',autoKursNo:'Tiada sejarah Tukar Wang yang sepadan',simpanKurs:'Simpan Kadar',kursOk:'Kadar disimpan',estimasi:'Anggaran Jumlah Harta',belumKurs:'Tiada kadar untuk',
+kursJudul:'Anggaran Jumlah & Kadar Manual',baseCur:'Mata wang utama',kursHint:'Masukkan nilai 1 mata wang asing dalam mata wang utama. Disegerakkan ke akaun ini.',autoKurs:'Ambil dari sejarah Tukar Wang',autoKursOk:'Kadar dikemas kini dari sejarah',autoKursNo:'Tiada sejarah Tukar Wang yang sepadan',simpanKurs:'Simpan Kadar',kursOk:'Kadar disimpan',estimasi:'Anggaran Jumlah Harta',belumKurs:'Tiada kadar untuk',
 insightJudul:'Ringkasan Bulanan',rataHari:'Purata belanja/hari',vsLalu:'vs bulan lepas',
 alertJudul:'Amaran Bajet',alertOver:'Melebihi bajet!',alertWarn:'Hampir had',
 presetJudul:'Preset Transaksi Pantas',presetHint:'Tambah transaksi kerap untuk rekod satu ketik di tab Transaksi.',presetBtn:'Simpan jadi Preset',presetNama:'Nama preset',presetPh:'Contoh: Makan tengah hari',presetAdd:'Tambah Preset',presetOk:'Preset disimpan',presetKosong:'Belum ada preset.',presetChip:'+ Preset',
@@ -80,7 +80,7 @@ piutang:'إقراض (لنا عند الناس)',terima_piutang:'تحصيل إق�
 privasi:'إخفاء الرصيد',dompet:'المحفظة',dompetJudul:'المحافظ والتحويل',dompetTunai:'نقدي',saldoDompet:'الرصيد حسب المحفظة',tambahDompet:'إضافة محفظة جديدة',dPh:'مثال: بنك / محفظة إلكترونية',dAda:'المحفظة موجودة بالفعل',dMin:'يجب وجود محفظة واحدة على الأقل',dHapusOk:'حذف هذه المحفظة؟ المعاملات السابقة تبقى.',
 trJudul:'تحويل بين المحافظ',trDari:'من',trKe:'إلى',trSama:'يجب أن تختلف المحفظتان',trBtn:'تحويل',trOk:'تم حفظ التحويل',trRiwayat:'سجل التحويلات',
 katJudul:'فئات مخصصة',tambahKat:'اسم الفئة الجديدة',kPh:'مثال: قهوة / باقة إنترنت',kAda:'الفئة موجودة بالفعل',kKosong:'لا توجد فئات مخصصة بعد.',
-kursJudul:'صافي الثروة وأسعار الصرف',baseCur:'العملة الأساسية',kursHint:'أدخل قيمة 1 وحدة أجنبية بالعملة الأساسية. يُحفظ على هذا الجهاز.',autoKurs:'أخذ من سجل الصرف',autoKursOk:'تم التحديث من السجل',autoKursNo:'لا يوجد سجل صرف مطابق',simpanKurs:'حفظ الأسعار',kursOk:'تم حفظ الأسعار',estimasi:'إجمالي الثروة التقديري',belumKurs:'لا يوجد سعر لـ',
+kursJudul:'صافي الثروة وأسعار الصرف',baseCur:'العملة الأساسية',kursHint:'أدخل قيمة 1 وحدة أجنبية بالعملة الأساسية. تتم مزامنته مع هذا الحساب.',autoKurs:'أخذ من سجل الصرف',autoKursOk:'تم التحديث من السجل',autoKursNo:'لا يوجد سجل صرف مطابق',simpanKurs:'حفظ الأسعار',kursOk:'تم حفظ الأسعار',estimasi:'إجمالي الثروة التقديري',belumKurs:'لا يوجد سعر لـ',
 insightJudul:'ملخص شهري',rataHari:'متوسط الصرف/يوم',vsLalu:'مقارنة بالشهر الماضي',
 alertJudul:'تنبيه الميزانية',alertOver:'تجاوز الميزانية!',alertWarn:'اقترب من الحد',
 presetJudul:'اختصارات المعاملات السريعة',presetHint:'أضف معاملاتك المتكررة لتسجيلها بنقرة واحدة في تبويب المعاملات.',presetBtn:'حفظ كاختصار سريع',presetNama:'اسم الاختصار',presetPh:'مثال: غداء',presetAdd:'إضافة اختصار',presetOk:'تم حفظ الاختصار',presetKosong:'لا توجد اختصارات بعد.',presetChip:'+ اختصار',
@@ -98,6 +98,13 @@ const RELIABILITY_TEXT={
  ar:{syncLoading:'جار تحميل بيانات السحابة…',syncError:'فشلت المزامنة. قد تكون البيانات غير مكتملة. أعد المزامنة قبل التعديل.',syncReady:'تم تحميل بيانات السحابة',syncRetry:'إعادة المزامنة',syncWait:'انتظر اكتمال المزامنة.',recurringError:'لم تعالج المعاملات المتكررة. تحقق من ترحيل SQL وأعد المزامنة.',localOnly:'المحافظ والتحويلات والاختصارات والأسعار والصور محفوظة على هذا الجهاز؛ صدّر نسخة JSON.',walletUsed:'المحفظة مستخدمة في معاملة أو تحويل أو اختصار.',storageError:'فشل تخزين الجهاز. احفظ نسخة احتياطية وتحقق من المساحة.',saveConflict:'المعاملة غير موجودة أو تغيرت. أعد المزامنة.',importScope:'يدمج الاستيراد المعاملات والبيانات المحلية. تستعاد الأهداف والميزانيات المفقودة. لا تستعاد الجداول المتكررة تلقائيا.',importDone:'تمت معالجة المعاملات والبيانات.',importPartial2:'الاستيراد غير مكتمل. أعد المزامنة ونفس الملف.',retrySame:'إذا لم يتأكد الحفظ، أعد المزامنة والنموذج نفسه.',noMixedSort:'ترتب المبالغ ضمن العملة نفسها.',backupIncomplete:'لم تنشأ النسخة لأن بيانات السحابة غير مكتملة.'}
 };
 for(const k of Object.keys(RELIABILITY_TEXT))Object.assign(L[k],RELIABILITY_TEXT[k]);
+const CLOUD_TEXT={
+ id:{cloudHint:'Dompet, transfer, kategori, preset, kurs, catatan, dan foto tersimpan di cloud akun ini.',cloudLegacy:'Ada data lokal lama di perangkat ini. Unduh salinannya atau gabungkan data yang belum ada ke cloud.',cloudMerge:'Gabungkan data lokal lama',cloudDownload:'Unduh salinan data lokal lama',cloudMergeAsk:'Gabungkan data lokal lama yang belum ada ke cloud? Data cloud yang sudah ada tidak ditimpa. Data lama bisa termasuk item yang pernah dihapus.',cloudConflict:'Perubahan belum terkonfirmasi. Sinkronkan ulang, periksa data terbaru sebelum mencoba lagi.',cloudMergeOK:'Data lokal lama sudah diperiksa dan digabungkan.',cloudBusy:'Menyimpan ke cloud…',cloudSeed:'Memigrasikan data lokal ke cloud…',cloudStaleEdit:'Data berubah sejak formulir dibuka. Tutup lalu buka ulang transaksi.',cloudLocalCopy:'Salinan lokal lama masih tersimpan di perangkat ini.'},
+ en:{cloudHint:'Wallets, transfers, categories, presets, rates, notes and photos are synced to this account.',cloudLegacy:'This device has older local data. Download a copy or merge missing items into the cloud.',cloudMerge:'Merge older local data',cloudDownload:'Download local data copy',cloudMergeAsk:'Merge missing old local data into cloud? Existing cloud data is not overwritten. Previously deleted items might be restored.',cloudConflict:'Change not confirmed. Sync again and check the latest data before retrying.',cloudMergeOK:'Older local data checked and merged.',cloudBusy:'Saving to cloud…',cloudSeed:'Migrating local data to cloud…',cloudStaleEdit:'Data changed since this form was opened. Reopen the transaction before editing.',cloudLocalCopy:'The old local copy remains on this device.'},
+ ms:{cloudHint:'Dompet, pindahan, kategori, preset, kadar, nota dan foto disegerakkan ke akaun ini.',cloudLegacy:'Peranti ini mempunyai data tempatan lama. Muat turun salinan atau gabungkan item yang tiada ke awan.',cloudMerge:'Gabungkan data tempatan lama',cloudDownload:'Muat turun salinan data tempatan',cloudMergeAsk:'Gabungkan data lama yang tiada ke awan? Data awan sedia ada tidak ditulis ganti. Item yang pernah dipadam mungkin dipulihkan.',cloudConflict:'Perubahan belum disahkan. Segerakkan dan semak sebelum mencuba lagi.',cloudMergeOK:'Data tempatan lama disemak dan digabungkan.',cloudBusy:'Menyimpan ke awan…',cloudSeed:'Memindahkan data tempatan ke awan…',cloudStaleEdit:'Data berubah sejak borang dibuka. Buka semula transaksi.',cloudLocalCopy:'Salinan tempatan lama masih tersimpan pada peranti.'},
+ ar:{cloudHint:'تتم مزامنة المحافظ والتحويلات والفئات والاختصارات والأسعار والملاحظات والصور مع هذا الحساب.',cloudLegacy:'توجد بيانات محلية قديمة. نزّل نسخة منها أو ادمج العناصر المفقودة في السحابة.',cloudMerge:'دمج البيانات المحلية القديمة',cloudDownload:'تنزيل نسخة البيانات المحلية',cloudMergeAsk:'دمج العناصر المحلية المفقودة؟ لن تستبدل البيانات السحابية الموجودة وقد تستعاد عناصر سبق حذفها.',cloudConflict:'لم يتأكد الحفظ. أعد المزامنة وتحقق من البيانات قبل المحاولة مجددا.',cloudMergeOK:'تم فحص البيانات القديمة ودمجها.',cloudBusy:'جار الحفظ في السحابة…',cloudSeed:'جار نقل البيانات المحلية إلى السحابة…',cloudStaleEdit:'تغيرت البيانات منذ فتح النموذج. أعد فتح المعاملة.',cloudLocalCopy:'لا تزال النسخة المحلية القديمة على هذا الجهاز.'}
+};
+for(const k of Object.keys(CLOUD_TEXT))Object.assign(L[k],CLOUD_TEXT[k]);
 let lang=localStorage.getItem('bahasa');
 if(!Object.hasOwn(L,lang))lang='id';
 const t=k=>(Object.hasOwn(L[lang],k)?L[lang][k]:Object.hasOwn(L.id,k)?L.id[k]:String(k));
@@ -113,6 +120,7 @@ const db=supabase.createClient(
 'sb_publishable_mdU4Ly9j9n16P84dXQTt8A_OWphJJIE');
 let D=[],editId=null,user=null,saving=false;
 let dataReady=false,loading=false,loadEpoch=0,syncState='syncLoading',newTxId=null,recurringWarning=false;
+let cloudRev=null,editRev=null,legacyAvailable=false,legacyPresent=false;
 const $=id=>document.getElementById(id);
 const cap=s=>String(s||'Lainnya').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const katTeks=v=>Object.hasOwn(L[lang].kat,cap(v))?L[lang].kat[cap(v)]:cap(v);
@@ -165,13 +173,19 @@ let CATS=[],WALLETS=[],TXW={},WTR=[],NOTES={},RECEIPTS={},PRESETS=[],RATES={base
 let hasNoteCol=false,pendingFoto=null,importBuf=null,cfResolve=null,toastTm=null;
 const lsKey=p=>user?'myfulus_'+p+':'+user.id:'';
 const lsGet=(p,def)=>{if(!user)return def;try{let v=JSON.parse(localStorage.getItem(lsKey(p)));return v==null?def:v;}catch(e){return def;}};
-const lsSet=(p,v)=>{if(!user)return false;try{localStorage.setItem(lsKey(p),JSON.stringify(v));return true;}catch(e){toast(t('storageError'),true);return false;}};
 function setSync(state){
- if($('btnTxSync')){$('btnTxSync').hidden=state!=='syncError';$('btnTxSync').textContent=t('syncRetry');}
+ if($('btnTxSync')){$('btnTxSync').hidden=!['syncError','cloudConflict'].includes(state);$('btnTxSync').textContent=t('syncRetry');}
  syncState=state;$('syncStatus').textContent=t(state)+(recurringWarning?' · '+t('recurringError'):'');
- $('syncStatus').className=state==='syncError'||recurringWarning?'err':'';
+ $('syncStatus').className=['syncError','cloudConflict'].includes(state)||recurringWarning?'err':'';
  $('btnSync').textContent=t('syncRetry');$('btnSync').disabled=loading;
- $('localHint').textContent=t('localOnly');
+ $('localHint').textContent=t('cloudHint');
+ if($('legacyHint')){
+  $('legacyHint').hidden=!legacyPresent;
+  $('legacyMsg').textContent=t(legacyAvailable?'cloudLegacy':'cloudLocalCopy');
+  $('btnLegacyMerge').hidden=!legacyAvailable;
+  $('btnLegacyMerge').textContent=t('cloudMerge');
+  $('btnLegacyDownload').textContent=t('cloudDownload');
+ }
 }
 function canWrite(){if(!user||!dataReady||loading){toast(t('syncWait'),true);return false;}return true;}
 
@@ -224,12 +238,144 @@ function normalizeExpense(x){
  return {title:x.title,category:x.category,type,amount:Number(x.amount),currency:x.currency,to_amount:isExchange?Number(x.to_amount):null,to_currency:isExchange?x.to_currency:null,created_at:x.created_at,note:x.note||''};
 }
 
-function loadExtras(){
- const x=cleanExtras(Object.fromEntries(['cats','wallets','txw','wtr','notes','receipts','presets','rates'].map(k=>[k,lsGet(k,undefined)])));
- CATS=x.cats;WALLETS=x.wallets.length?x.wallets:[t('dompetTunai')];TXW=x.txw;WTR=x.wtr;WALLETS=[...new Set([...WALLETS,...Object.values(TXW),...WTR.flatMap(v=>[v.dari,v.ke])])];NOTES=x.notes;RECEIPTS=x.receipts;PRESETS=x.presets;RATES=x.rates;
- if(!x.wallets.length)lsSet('wallets',WALLETS);
+const EXTRA_KEYS=['cats','wallets','txw','wtr','notes','receipts','presets','rates'];
+const legacyKey=()=>lsKey('cloud_legacy_merged_v1');
+function legacyExtras(){
+ return cleanExtras(Object.fromEntries(EXTRA_KEYS.map(k=>[k,lsGet(k,undefined)])));
+}
+function legacyHasData(x){
+ return x.cats.length||x.wallets.length||x.wtr.length||x.presets.length||Object.keys(x.txw).length||Object.keys(x.notes).length||Object.keys(x.receipts).length||!!x.rates.base;
+}
+function markLegacy(){
+ try{localStorage.setItem(legacyKey(),'1');}catch(e){/* Original local data remains untouched; warning may reappear. */}
+ legacyAvailable=false;
+}
+function cloudSnapshot(){
+ return {cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,receipts:RECEIPTS,presets:PRESETS,rates:RATES};
+}
+function normalCloud(value){
+ const x=cleanExtras(JSON.parse(JSON.stringify(value)),true);
+ x.wallets=[...new Set([...x.wallets,...Object.values(x.txw),...x.wtr.flatMap(v=>[v.dari,v.ke]),...x.presets.map(v=>v.dompet).filter(Boolean)])];
+ if(!x.wallets.length)x.wallets=[t('dompetTunai')];
+ return x;
+}
+function applyCloud(value){
+ const x=normalCloud(value);
+ CATS=x.cats;WALLETS=x.wallets;TXW=x.txw;WTR=x.wtr;NOTES=x.notes;RECEIPTS=x.receipts;PRESETS=x.presets;RATES=x.rates;
  syncKatDropdowns();syncDompetDropdowns();renderPresetChips();
 }
+function restrictLocalExtras(x,rows){
+ const ids=new Set(rows.map(v=>String(v.id)));
+ const keep=m=>Object.fromEntries(Object.entries(m).filter(([k])=>ids.has(k)));
+ return {...x,txw:keep(x.txw),notes:keep(x.notes),receipts:keep(x.receipts)};
+}
+function mergeLegacy(local,rows){
+ // Existing cloud values win, with only absent metadata imported explicitly.
+ // The original localStorage is never cleared or modified by this migration.
+ const x=restrictLocalExtras(local,rows),cloud=cloudSnapshot();
+ const tr=new Map(cloud.wtr.map(v=>[v.id,v]));
+ for(const v of x.wtr)if(!tr.has(v.id))tr.set(v.id,v);
+ const pk=v=>JSON.stringify([v.nama,v.type,v.kategori,Number(v.amount),v.currency,v.dompet]);
+ const pr=new Map(cloud.presets.map(v=>[pk(v),v]));
+ for(const v of x.presets)if(!pr.has(pk(v)))pr.set(pk(v),v);
+ return {cats:[...new Set([...cloud.cats,...x.cats])],wallets:[...new Set([...cloud.wallets,...x.wallets])],
+  wtr:[...tr.values()],presets:[...pr.values()],rates:cloud.rates.base?cloud.rates:x.rates,
+  notes:{...x.notes,...cloud.notes},txw:{...x.txw,...cloud.txw},receipts:{...x.receipts,...cloud.receipts}};
+}
+function receiptDiff(before,after){
+ const patch=Object.create(null);
+ for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
+  if(before[k]!==after[k])patch[k]=Object.hasOwn(after,k)?after[k]:null;
+ }
+ return patch;
+}
+async function commitCloud(value,action='none',row=null,seed=false){
+ const uid=user?.id,epoch=loadEpoch;if(!uid)return false;
+ const active=()=>user?.id===uid&&epoch===loadEpoch;
+ const expected=cloudRev??0;
+ try{
+  if(!seed&&cloudRev===null)throw Error('cloud not loaded');
+  const next=normalCloud(value);
+  const {receipts,...state}=next;
+  const patch=receiptDiff(seed?{}:RECEIPTS,receipts);
+  const r=await db.rpc('myfulus_commit_extras',{p_expected:expected,p_state:state,p_receipts:patch,p_action:action,p_expense:row});
+  if(!active())return false;
+  if(r.error||!Number.isSafeInteger(Number(r.data))||Number(r.data)!==expected+1)throw Error('unconfirmed');
+  applyCloud(next);
+  cloudRev=Number(r.data);
+  return true;
+ }catch(e){
+  if(active()){
+   dataReady=false;setSync('cloudConflict');toast(t('cloudConflict'),true);
+  }
+  return false;
+ }
+}
+async function mutateCloud(next){
+ if(saving||!canWrite())return false;
+ const uid=user.id,epoch=loadEpoch;
+ saving=true;setSync('cloudBusy');
+ try{
+  const ok=await commitCloud(next);
+  if(ok&&user?.id===uid&&loadEpoch===epoch)setSync('syncReady');
+  return ok;
+ }finally{if(user?.id===uid&&loadEpoch===epoch){saving=false;setSync(syncState);}}
+}
+async function fetchCloudExtras(rows,active,initialRevision){
+ const uid=user.id;
+ const read=()=>db.from('myfulus_extra_state').select('revision,payload').eq('user_id',uid).maybeSingle();
+ const r=await read();if(!active()||r.error)return false;
+ if((r.data?Number(r.data.revision):null)!==initialRevision)return false;
+ if(!r.data){
+  // First upgraded device initializes from its own local data only.
+  setSync('cloudSeed');
+  const original=legacyExtras();legacyPresent=!!legacyHasData(original);
+  const legacy=restrictLocalExtras(original,rows);
+  // Seed via CAS so simultaneous first logins cannot replace each other's data.
+  if(!await commitCloud(legacy,'none',null,true)||!active())return false;
+  markLegacy();return true;
+ }
+ const version=Number(r.data.revision);
+ if(!Number.isSafeInteger(version)||version<1)return false;
+ let receipts={};
+ if(cloudRev===version)receipts=RECEIPTS;
+ else{
+  // Page receipts separately; never put all photo data into localStorage.
+  for(let offset=0;;offset+=5){
+   const page=await db.from('myfulus_receipts').select('expense_id,image_data').eq('user_id',uid).order('expense_id').range(offset,offset+4);
+   if(!active()||page.error)return false;
+   const list=page.data||[];
+   for(const v of list){if(!validUUID(v.expense_id)||!validReceipt(v.image_data))return false;receipts[v.expense_id]=v.image_data;}
+   if(list.length<5)break;
+  }
+  const latest=await read();
+  if(!active()||latest.error||Number(latest.data?.revision)!==version)return false;
+ }
+ const x=normalCloud({...r.data.payload,receipts});
+ // Ignore orphan metadata in the active view if an old client deleted a row.
+ const clean=restrictLocalExtras(x,rows);
+ if(!active())return false;
+ cloudRev=version;applyCloud(clean);
+ legacyPresent=!!legacyHasData(legacyExtras());legacyAvailable=legacyPresent&&!localStorage.getItem(legacyKey());
+ return true;
+}
+async function mergeLegacyDevice(){
+ if(!legacyAvailable||!canWrite()||saving)return;
+ const uid=user.id;
+ if(!await tanya(t('cloudMergeAsk'))||user?.id!==uid||saving||!dataReady)return;
+ if(await mutateCloud(mergeLegacy(legacyExtras(),D))){
+  if(user?.id!==uid)return;
+  markLegacy();setSync(syncState);render();toast(t('cloudMergeOK'));
+ }
+}
+function downloadLegacy(){
+ if(!user||!legacyPresent||loading||saving||!dataReady)return;
+ const x=legacyExtras();
+ const payload={app:'MyFulus',version:3,owner_id:user.id,exported_at:new Date().toISOString(),
+  expenses:D,targets:[],budgets:{},recurring:[],...x};
+ downloadJsonPayload(payload,'myfulus-data-lokal-lama-'+hariIni()+'.json');
+}
+
 const allKats=()=>[...new Set([...BASE_KATS,...CATS])];
 const fmtNum=(n)=>Number(n||0).toLocaleString();
 const fmtAmt=(n,sign='')=>privMode?'••••••':(sign+Number(n||0).toLocaleString());
@@ -432,7 +578,7 @@ $('btnPriv').hidden=false;$('setTools').hidden=false;
 }
 // bersihkan SEMUA state di memori & layar (dipakai saat logout / ganti akun)
 function resetState(){
-loadEpoch++;dataReady=false;loading=false;recurringWarning=false;newTxId=null;setSync('syncLoading');
+loadEpoch++;dataReady=false;loading=false;recurringWarning=false;newTxId=null;cloudRev=null;editRev=null;legacyAvailable=false;legacyPresent=false;setSync('syncLoading');
 recoveryUid=null;if(cfResolve){const resolve=cfResolve;cfResolve=null;resolve(false);}
 $('fotoBig').removeAttribute('src');
 D=[];T=[];tDb=false;B={};bDb=false;bRows=[];R=[];rDb=false;grafCur=null;keepOpt=null;editId=null;saving=false;
@@ -683,7 +829,7 @@ renderFotoPrev();
 }catch(e){toast(t('impGagal'),true);}
 }
 function resetForm(){
-newTxId=null;editId=null;keepOpt=null;pendingFoto=null;
+newTxId=null;editId=null;editRev=null;keepOpt=null;pendingFoto=null;
 $('type').value='pengeluaran';
 $('nama').value='';$('amount').value='';$('to_amount').value='';
 $('catatan').value='';$('fotoIn').value='';
@@ -734,12 +880,14 @@ async function load(full=false){
  loading=true;dataReady=false;setSync('syncLoading');
  try{
   if(full){
-   loadExtras();
    if(!await loadTargets()||!active())throw Error('targets');
    if(!await loadBudgets()||!active())throw Error('budgets');
    if(!await loadRecurring()||!active())throw Error('recurring');
    recurringWarning=!await prosesBerulang();if(!active())return false;
   }
+  const startRev=await db.from('myfulus_extra_state').select('revision').eq('user_id',uid).maybeSingle();
+  if(!active()||startRev.error)throw Error('cloud metadata revision');
+  const initialRevision=startRev.data?Number(startRev.data.revision):null;
   let all=[],from=0;
   for(;;){
    const r=await db.from('expenses').select('*').eq('user_id',uid)
@@ -753,14 +901,21 @@ async function load(full=false){
   // Query schema directly, even if the account has no transactions yet.
   const col=await db.from('expenses').select('note').eq('user_id',uid).limit(1);
   if(!active())return false;
-  hasNoteCol=!col.error;
+  if(col.error)throw Error('note column');hasNoteCol=true;
+  if(!await fetchCloudExtras(all,active,initialRevision)||!active())throw Error('cloud metadata');
   D=all;dataReady=true;render();setSync('syncReady');return true;
  }catch(e){
-  if(active()){dataReady=false;setSync('syncError');toast(t('syncError'),true);}
+  if(active()){dataReady=false;const msg=syncState==='cloudConflict'?'cloudConflict':'syncError';setSync(msg);toast(t(msg),true);}
   return false;
  }finally{if(active()){loading=false;setSync(syncState);}}
 }
 async function refreshCloud(){if(!user||loading||saving)return;await load(true);}
+function refreshWhenIdle(){
+ if(!user||recoveryUid||loading||saving||document.visibilityState==='hidden'||document.querySelector('.sheet:not([hidden]),.lightbox:not([hidden])'))return;
+ refreshCloud();
+}
+document.addEventListener('visibilitychange',refreshWhenIdle);
+if(typeof setInterval==='function')setInterval(refreshWhenIdle,60000);
 function calcWalletBalances(){
 let defW=WALLETS[0]||t('dompetTunai');
 let wb=Object.create(null);
@@ -1018,6 +1173,7 @@ $('list').innerHTML=sec('in',t('pemasukan'),g.in)+sec('out',t('pengeluaran'),g.o
 }
 async function save(){
 if(saving||!canWrite())return;
+if(editId&&editRev!==cloudRev){E('amount',t('cloudStaleEdit'));return;}
 let tp=$('type').value,ok=true;
 let amt=Number($('amount').value),judulIn=$('nama').value.trim(),tgl=$('tgl').value;
 if(!E('amount',Number.isFinite(amt)&&amt>0?'':t('isiJumlah')))ok=false;
@@ -1071,33 +1227,18 @@ const uid=user.id,originalId=editId,walletSnapshot=$('dompetTx').value,photoSnap
 if(!originalId){newTxId=newTxId||crypto.randomUUID();row.id=newTxId;}
 saving=true;$('btnSimpan').disabled=true;
 try{
-let r=originalId?
-await db.from('expenses').update(row).eq('id',originalId).eq('user_id',uid).select():
-await db.from('expenses').upsert(row,{onConflict:'id',ignoreDuplicates:true}).select();
-if(user?.id!==uid)return;
-if(r.error){E('amount',t('retrySame'));dataReady=false;setSync('syncError');return;}
-if(!r.data?.length&&!originalId){
- r=await db.from('expenses').select('*').eq('user_id',uid).eq('id',row.id).maybeSingle();
- if(user?.id!==uid)return;
- if(r.error||!r.data||expenseKey(r.data)!==expenseKey(row)||(hasNoteCol&&(r.data.note??'')!==(row.note??''))){E('amount',t('saveConflict'));return;}
- r={data:[r.data]};
-}
-if(!r.data?.length){E('amount',t('saveConflict'));return;}
-let savedId=String(r.data[0].id);
-let localOK=true;
-if(savedId){
- const w=walletSnapshot;
- if(w){const next={...TXW,[savedId]:w};if(lsSet('txw',next))TXW=next;else localOK=false;}
- const notes={...NOTES};if(noteVal)notes[savedId]=noteVal;else delete notes[savedId];
- if(lsSet('notes',notes))NOTES=notes;else localOK=false;
- if(photoSnapshot===''||validReceipt(photoSnapshot)){
-  const photos={...RECEIPTS};if(photoSnapshot==='')delete photos[savedId];else photos[savedId]=photoSnapshot;
-  if(lsSet('receipts',photos))RECEIPTS=photos;else localOK=false;
+ const savedId=String(originalId||row.id);row.id=savedId;
+ const next=cloudSnapshot();
+ next.txw={...TXW};if(walletSnapshot)next.txw[savedId]=walletSnapshot;
+ next.notes={...NOTES};if(noteVal)next.notes[savedId]=noteVal;else delete next.notes[savedId];
+ next.receipts={...RECEIPTS};
+ if(photoSnapshot==='')delete next.receipts[savedId];else if(validReceipt(photoSnapshot))next.receipts[savedId]=photoSnapshot;
+ if(!await commitCloud(next,originalId?'update':'insert',row)){
+  if(user?.id===uid)E('amount',t('cloudConflict'));return;
  }
-}
-tutup('sheetTx');
-toast(localOK?t('tersimpan'):t('storageError'),!localOK);
-await load();
+ if(user?.id!==uid)return;
+ tutup('sheetTx');toast(t('tersimpan'));
+ await load();
 }catch(e){if(user?.id===uid){dataReady=false;setSync('syncError');E('amount',t('retrySame'));}}finally{
 if(user?.id===uid){saving=false;$('btnSimpan').disabled=false;setSync(syncState);}
 }
@@ -1105,7 +1246,7 @@ if(user?.id===uid){saving=false;$('btnSimpan').disabled=false;setSync(syncState)
 function editData(id){
 let x=D.find(v=>String(v.id)==String(id));if(!x)return;
 resetForm();
-editId=x.id;
+editId=x.id;editRev=cloudRev;
 $('type').value=x.type||'pengeluaran';
 $('nama').value=x.title||x.name||'';
 let kc=cap(x.category);
@@ -1136,12 +1277,10 @@ async function hapus(id){
  if(!(await tanya(t('yakinHapus')))||user?.id!==uid||saving||!dataReady)return;
  saving=true;
  try{
-  const r=await db.from('expenses').delete().eq('id',id).eq('user_id',uid).select('id');
-  if(user?.id!==uid)return;
-  if(r.error||!r.data?.length){toast(t('saveConflict'),true);return;}
-  let idStr=String(id);
-  delete TXW[idStr];delete NOTES[idStr];delete RECEIPTS[idStr];
-  lsSet('txw',TXW);lsSet('notes',NOTES);lsSet('receipts',RECEIPTS);
+  const idStr=String(id),next=cloudSnapshot();
+  next.txw={...TXW};next.notes={...NOTES};next.receipts={...RECEIPTS};
+  delete next.txw[idStr];delete next.notes[idStr];delete next.receipts[idStr];
+  if(!await commitCloud(next,'delete',{id:idStr})||user?.id!==uid)return;
   toast(t('dihapus'));await load();
  }catch(e){if(user?.id===uid){dataReady=false;setSync('syncError');}}
  finally{if(user?.id===uid){saving=false;setSync(syncState);}}
@@ -1332,10 +1471,10 @@ $('dNama').value='';$('trJml').value='';$('f_trJml').textContent='';
 E('dNama','');E('trJml','');
 syncDompetDropdowns();renderDompetSheet();buka('sheetDompet');
 }
-function tambahDompet(){
+async function tambahDompet(){
 let nm=$('dNama').value.trim();
 if(!E('dNama',nm?(WALLETS.some(w=>w.toLowerCase()===nm.toLowerCase())?t('dAda'):''):t('isiTarget')))return;
-let next=[...WALLETS,nm];if(!lsSet('wallets',next))return;WALLETS=next;
+let next=[...WALLETS,nm];if(!await mutateCloud({...cloudSnapshot(),wallets:next}))return;
 $('dNama').value='';syncDompetDropdowns();renderDompetSheet();render();toast(t('tersimpan'));
 }
 async function hapusDompet(i){
@@ -1343,21 +1482,21 @@ async function hapusDompet(i){
  if(WALLETS.length<=1){toast(t('dMin'),true);return;}
  const used=()=>D.some(x=>(TXW[String(x.id)]||WALLETS[0])===w)||WTR.some(tr=>tr.dari===w||tr.ke===w)||PRESETS.some(p=>p.dompet===w);
  if(used()){toast(t('walletUsed'),true);return;}
- if(!(await tanya(t('dHapusOk')))||user?.id!==uid||used())return;
+ if(!(await tanya(t('dHapusOk')))||user?.id!==uid||saving||!dataReady||used())return;
  const next=WALLETS.filter(x=>x!==w);
- if(!lsSet('wallets',next))return;WALLETS=next;
+ if(!await mutateCloud({...cloudSnapshot(),wallets:next}))return;
  syncDompetDropdowns();renderDompetSheet();render();toast(t('dihapus'));
 }
-function simpanTransfer(){
+async function simpanTransfer(){
 let dari=$('trDari').value,ke=$('trKe').value,jml=Number($('trJml').value);
 if(!E('trJml',!(Number.isFinite(jml)&&jml>0)?t('isiJumlah'):dari===ke?t('trSama'):''))return;
 let next=[...WTR,{id:'tr_'+Date.now()+String(Math.floor(Math.random()*1000000)).padStart(6,'0'),dari,ke,amount:jml,cur:$('trCur').value,date:hariIni()}];
-if(!lsSet('wtr',next))return;WTR=next;
+if(!await mutateCloud({...cloudSnapshot(),wtr:next}))return;
 $('trJml').value='';$('f_trJml').textContent='';
 renderDompetSheet();render();toast(t('trOk'));
 }
-function hapusTransfer(id){
-let next=WTR.filter(tr=>tr.id!==id);if(!lsSet('wtr',next))return;WTR=next;
+async function hapusTransfer(id){
+let next=WTR.filter(tr=>tr.id!==id);if(!await mutateCloud({...cloudSnapshot(),wtr:next}))return;
 renderDompetSheet();render();toast(t('dihapus'));
 }
 // ---------- kategori kustom ----------
@@ -1370,15 +1509,16 @@ function bukaKat(){
 $('kNama').value='';E('kNama','');
 renderKatSheet();buka('sheetKat');
 }
-function tambahKat(){
+async function tambahKat(){
 let nm=cap($('kNama').value.trim());
 if(!E('kNama',nm?(allKats().some(k=>k.toLowerCase()===nm.toLowerCase())?t('kAda'):''):t('isiTarget')))return;
-let next=[...CATS,nm];if(!lsSet('cats',next))return;CATS=next;
+let next=[...CATS,nm];if(!await mutateCloud({...cloudSnapshot(),cats:next}))return;
 $('kNama').value='';syncKatDropdowns();renderKatSheet();toast(t('tersimpan'));
 }
 async function hapusKat(i){
-if(!(await tanya(t('yakinHapus'))))return;
-let next=CATS.filter((_,idx)=>idx!==i);if(!lsSet('cats',next))return;CATS=next;
+const uid=user?.id,kat=CATS[i];if(!uid||!kat||saving||!canWrite())return;
+if(!(await tanya(t('yakinHapus')))||user?.id!==uid||saving||!dataReady)return;
+let next=CATS.filter(v=>v!==kat);if(!await mutateCloud({...cloudSnapshot(),cats:next}))return;
 syncKatDropdowns();renderKatSheet();toast(t('dihapus'));
 }
 // ---------- estimasi total & kurs manual ----------
@@ -1404,7 +1544,7 @@ let el=$('kr_'+c);if(el){el.value=+rate.toFixed(6);found++;}
 });
 toast(found?t('autoKursOk'):t('autoKursNo'),!found);
 }
-function simpanKurs(){
+async function simpanKurs(){
 let base=$('baseCur').value,map={};
 if(base){
 CURS.filter(c=>c!==base).forEach(c=>{
@@ -1412,7 +1552,7 @@ let el=$('kr_'+c),v=el?Number(el.value):0;
 if(Number.isFinite(v)&&v>0)map[c]=v;
 });
 }
-let next={base,map};if(!lsSet('rates',next))return;RATES=next;
+let next={base,map};if(!await mutateCloud({...cloudSnapshot(),rates:next}))return;
 tutup('sheetKurs');render();toast(t('kursOk'));
 }
 // ---------- preset transaksi cepat ----------
@@ -1438,24 +1578,24 @@ function bukaPreset(){
 $('prNama').value='';$('prJml').value='';$('f_prJml').textContent='';E('prJml','');
 prToggle();renderPresetList();buka('sheetPreset');
 }
-function simpanPreset(){
+async function simpanPreset(){
 let tp=$('prJenis').value,jml=Number($('prJml').value);
 if(!E('prJml',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))return;
 let nama=$('prNama').value.trim()||(tp==='pemasukan'?t('pemasukan'):katTeks($('prKat').value));
 let next=[...PRESETS,{nama,type:tp,kategori:$('prKat').value,amount:jml,currency:$('prCur').value,dompet:WALLETS[0]||''}];
-if(!lsSet('presets',next))return;PRESETS=next;
+if(!await mutateCloud({...cloudSnapshot(),presets:next}))return;
 $('prNama').value='';$('prJml').value='';$('f_prJml').textContent='';
 renderPresetList();renderPresetChips();toast(t('presetOk'));
 }
-function simpanFormJadiPreset(){
+async function simpanFormJadiPreset(){
 let tp=$('type').value,jml=Number($('amount').value);
 if(!E('amount',Number.isFinite(jml)&&jml>0?'':t('isiJumlah')))return;
 let nama=$('nama').value.trim()||(tp==='pemasukan'?t('pemasukan'):katTeks($('kategori').value));
 let next=[...PRESETS,{nama,type:tp,kategori:$('kategori').value,amount:jml,currency:$('currency').value,dompet:$('dompetTx').value}];
-if(!lsSet('presets',next))return;PRESETS=next;renderPresetChips();toast(t('presetOk'));
+if(!await mutateCloud({...cloudSnapshot(),presets:next}))return;renderPresetChips();toast(t('presetOk'));
 }
-function hapusPreset(i){
-let next=PRESETS.filter((_,idx)=>idx!==i);if(!lsSet('presets',next))return;PRESETS=next;
+async function hapusPreset(i){
+let next=PRESETS.filter((_,idx)=>idx!==i);if(!await mutateCloud({...cloudSnapshot(),presets:next}))return;
 renderPresetList();renderPresetChips();toast(t('dihapus'));
 }
 // ---------- backup JSON & import JSON/CSV ----------
@@ -1470,9 +1610,12 @@ app:'MyFulus',version:3,owner_id:user.id,exported_at:new Date().toISOString(),
 expenses:D,targets:T,budgets:B,recurring:R,legacy_local:{targets:lokalTargets(),budgets:lsGet('budgets',{})},
 cats:CATS,wallets:WALLETS,txw:TXW,wtr:WTR,notes:NOTES,receipts:RECEIPTS,presets:PRESETS,rates:RATES
 };
+downloadJsonPayload(payload,'myfulus-backup-'+hariIni()+'.json');
+}
+function downloadJsonPayload(payload,filename){
 let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
-a.download='myfulus-backup-'+hariIni()+'.json';
+a.download=filename;
 a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 // CSV parser accepts quoted commas, quotes and multiline memo fields.
@@ -1547,7 +1690,7 @@ async function bacaImport(inp){
  const uid=user?.id,file=inp.files&&inp.files[0];if(!uid||!file)return;
  importBuf=null;$('btnDoImp').hidden=true;
  try{
-  if(file.size>20*1024*1024)throw Error('file too large');
+  if(file.size>50*1024*1024)throw Error('file too large');
   const txt=(await file.text()).replace(/^\ufeff/,'');if(user?.id!==uid||inp.files?.[0]!==file)return;
   if(file.name.toLowerCase().endsWith('.json')||txt.trim().startsWith('{')){
    const j=JSON.parse(txt);
@@ -1635,7 +1778,7 @@ async function jalankanImport(){
    confirmed.push(...chunk.filter(v=>ids.has(v.id)));inserted+=(r.data||[]).length;
    if(ids.size!==chunk.length)throw Error('incomplete');
   }
-  if(!saveImportedExtras(buffer,confirmed))throw Error('local storage');
+  if(!await saveImportedExtras(buffer,confirmed))throw Error('cloud metadata');
   if(!await restoreBackupCore(buffer.core,uid))throw Error('core restore');
   if(!await load(false)||user?.id!==uid)throw Error('sync');
   tutup('sheetBackup');importBuf=null;
@@ -1643,15 +1786,31 @@ async function jalankanImport(){
  }catch(e){
   if(user?.id!==uid)return;
   // Already confirmed transactions may be safely linked to their old metadata.
-  if(confirmed.length)saveImportedExtras(buffer,confirmed);
+  // Keep the source file and retry after refresh; do not overwrite a newer cloud revision.
   dataReady=false;setSync('syncError');$('impPreview').textContent=t('importPartial2');toast(t('importPartial2'),true);
  }finally{if(user?.id===uid){saving=false;$('btnDoImp').disabled=false;setSync(syncState);}}
 }
-function saveImportedExtras(buffer,plan){
- const x=mergeImportedExtras(buffer,plan);
- let ok=true;
- for(const key of Object.keys(x))if(!lsSet(key,x[key]))ok=false;
- loadExtras();return ok;
+async function saveImportedExtras(buffer,plan){
+ const uid=user?.id,target=mergeImportedExtras(buffer,plan);
+ const entries=Object.entries(receiptDiff(RECEIPTS,target.receipts));
+ const {receipts:ignored,...meta}=target;
+ if(!entries.length)return await commitCloud(target);
+ // Keep each request comfortably below the database receipt-patch limit.
+ let batch=[],size=0;
+ const flush=async()=>{
+  if(user?.id!==uid)return false;
+  const receipts={...RECEIPTS};
+  for(const [k,v] of batch){if(v===null)delete receipts[k];else receipts[k]=v;}
+  return await commitCloud({...meta,receipts});
+ };
+ for(const entry of entries){
+  const bytes=entry[0].length+(entry[1]?.length||4)+16;
+  if(size+bytes>8*1024*1024&&batch.length){
+   if(!await flush())return false;batch=[];size=0;
+  }
+  batch.push(entry);size+=bytes;
+ }
+ return !batch.length||await flush();
 }
 // ---------- anggaran per kategori (database, fallback ke HP kalau tabel belum ada) ----------
 const keyBud=(k,c)=>cap(k)+' '+c;
@@ -1827,7 +1986,9 @@ const MF_ACTIONS = Object.freeze({
   a85: function(event){bukaPreset();},
   a86: function(event){hapusPreset(+this.dataset.index);},
   a87: function(event){hapusBudget(this.dataset.k);},
-  a88: function(event){refreshCloud();}
+  a88: function(event){refreshCloud();},
+  a89: function(event){mergeLegacyDevice();},
+  a90: function(event){downloadLegacy();}
 });
 for (const eventName of ['click','input','change']) {
   document.addEventListener(eventName,event=>{
@@ -1835,9 +1996,9 @@ for (const eventName of ['click','input','change']) {
       ? event.target.closest('[data-mf-'+eventName+']') : null;
     if(!el || el.disabled) return;
     const name=el.getAttribute('data-mf-'+eventName);
-    const guarded=['a9','a10','a12','a13','a14','a25','a26','a29','a32','a36','a37','a38','a39','a40','a46','a48','a50','a52','a56','a60','a62','a63','a64','a70','a71','a72','a73','a74','a76','a77','a80','a81','a82','a83','a84','a85','a86','a87','a11'];
+    const guarded=['a9','a10','a12','a13','a14','a25','a26','a29','a32','a36','a37','a38','a39','a40','a46','a48','a50','a52','a56','a60','a62','a63','a64','a70','a71','a72','a73','a74','a76','a77','a80','a81','a82','a83','a84','a85','a86','a87','a11','a89','a90'];
     if(guarded.includes(name)&&(saving||!canWrite()))return;
-    if(saving&&['a6','a18','a61'].includes(name))return;
+    if(saving&&['a6','a18','a27','a30','a33','a41','a43','a47','a51','a53','a57','a61'].includes(name))return;
     const action=MF_ACTIONS[name];
     if(typeof action==='function' && Object.hasOwn(MF_ACTIONS,el.getAttribute('data-mf-'+eventName))) {
       action.call(el,event);
